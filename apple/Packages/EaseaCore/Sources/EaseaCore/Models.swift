@@ -56,11 +56,16 @@ public struct SourceAnalysis: Codable, Hashable, Sendable {
     public var duration: Double
     public var words: [Word]
     public var loudness: Loudness?
+    /// Sound of the speech, for recognizing a line said twice (see AcousticRetakes).
+    public var spectrum: Spectrum?
+    /// False starts AcousticRetakes found in `spectrum`, saved so re-edits don't redo the search.
+    public var heardRetakes: [ClosedRange<Double>]?
 
-    public init(duration: Double, words: [Word], loudness: Loudness? = nil) {
+    public init(duration: Double, words: [Word], loudness: Loudness? = nil, spectrum: Spectrum? = nil) {
         self.duration = duration
         self.words = words
         self.loudness = loudness
+        self.spectrum = spectrum
     }
 }
 

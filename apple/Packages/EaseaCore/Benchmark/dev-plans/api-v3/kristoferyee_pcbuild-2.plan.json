@@ -9,38 +9,38 @@
   {
    "source": 0,
    "first_word": 46,
-   "last_word": 56,
+   "last_word": 58,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 57,
-   "last_word": 57,
-   "reason": "off_script"
+   "first_word": 80,
+   "last_word": 81,
+   "reason": "false_start"
   }
  ],
  "corrections": [
   {
    "source": 0,
-   "word": 96,
+   "word": 97,
    "text": "Micro Center,"
   },
   {
    "source": 0,
-   "word": 106,
+   "word": 107,
    "text": "Micro Center,"
   },
   {
    "source": 0,
-   "word": 113,
+   "word": 114,
    "text": "Micro Center"
   },
   {
    "source": 0,
-   "word": 133,
+   "word": 134,
    "text": "Micro Center"
   }
  ],
- "title": "My Mission to Build the Prettiest PCs",
- "summary": "Started you right on your story, dropped the first stumbled try at the PC-building line along with the frustrated reaction, and kept your full Micro Center sponsor segment."
+ "title": "My PC Building Grind (feat. Micro Center)",
+ "summary": "Started right on your story, kept your cleaner take of the 'show the world what I can do' line, and tidied up a quick stumble before the simp moment."
 }

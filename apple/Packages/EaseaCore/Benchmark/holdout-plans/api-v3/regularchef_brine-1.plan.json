@@ -3,45 +3,35 @@
   {
    "source": 0,
    "first_word": 0,
-   "last_word": 5,
+   "last_word": 6,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 28,
+   "last_word": 38,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 37,
-   "last_word": 47,
+   "first_word": 85,
+   "last_word": 94,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 118,
-   "last_word": 128,
-   "reason": "retake"
+   "first_word": 112,
+   "last_word": 112,
+   "reason": "stumble"
   },
   {
    "source": 0,
-   "first_word": 229,
-   "last_word": 231,
+   "first_word": 149,
+   "last_word": 151,
    "reason": "false_start"
   }
  ],
- "corrections": [
-  {
-   "source": 0,
-   "word": 77,
-   "text": "flavor,"
-  },
-  {
-   "source": 0,
-   "word": 220,
-   "text": "salt"
-  },
-  {
-   "source": 0,
-   "word": 28,
-   "text": "combined"
-  }
- ],
- "title": "Brining vs. Marinating: When to Brine",
- "summary": "Kept your cleanest takes of three repeated lines and trimmed the sentence that trailed off at the very end."
+ "corrections": [],
+ "title": "When Should You Brine Your Meat?",
+ "summary": "Trimmed an abandoned opening, two repeated lines, a doubled word, and an unfinished sentence at the end so your brining tips flow as one smooth take."
 }

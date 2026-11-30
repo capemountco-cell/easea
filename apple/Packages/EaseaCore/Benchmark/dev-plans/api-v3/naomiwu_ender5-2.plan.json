@@ -2,35 +2,57 @@
  "cuts": [
   {
    "source": 0,
+   "first_word": 0,
+   "last_word": 0,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
    "first_word": 33,
    "last_word": 39,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 59,
-   "last_word": 62,
+   "first_word": 45,
+   "last_word": 45,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 60,
+   "last_word": 63,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 71,
-   "last_word": 77,
+   "first_word": 72,
+   "last_word": 78,
    "reason": "retake"
   }
  ],
  "corrections": [
   {
    "source": 0,
-   "word": 64,
-   "text": "linked"
+   "word": 142,
+   "text": "drone"
   },
   {
    "source": 0,
-   "word": 142,
-   "text": "drone"
+   "word": 37,
+   "text": "Tech,"
+  },
+  {
+   "source": 0,
+   "word": 43,
+   "text": "Teaching"
+  },
+  {
+   "source": 0,
+   "word": 44,
+   "text": "Tech,"
   }
  ],
- "title": "A Different Take on the Ender 5",
- "summary": "Kept your cleanest takes, trimming the repeated reviewer shout-out, the doubled description-box line and the stumble before your 'honestly' moment."
+ "title": "A Different Take on the 3D Printer",
+ "summary": "Tightened your opening and trimmed the repeated lines about other reviewers, the description box and having nothing new to add, so your story flows in one clean take."
 }

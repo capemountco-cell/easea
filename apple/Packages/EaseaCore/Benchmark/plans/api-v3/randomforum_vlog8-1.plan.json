@@ -3,23 +3,59 @@
   {
    "source": 0,
    "first_word": 0,
-   "last_word": 9,
+   "last_word": 10,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 11,
+   "last_word": 16,
    "reason": "false_start"
   },
   {
    "source": 0,
-   "first_word": 34,
-   "last_word": 36,
+   "first_word": 17,
+   "last_word": 19,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 41,
-   "last_word": 44,
+   "first_word": 23,
+   "last_word": 29,
    "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 37,
+   "last_word": 39,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 47,
+   "last_word": 58,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 70,
+   "last_word": 75,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 76,
+   "last_word": 77,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 80,
+   "last_word": 82,
+   "reason": "false_start"
   }
  ],
  "corrections": [],
- "title": "Me and Anki",
- "summary": "Trimmed two abandoned openings at the start and tightened a couple of repeated lines so your best takes play straight through."
+ "title": "A Small Passage of Peace",
+ "summary": "Kept your final, cleanest take of each line and trimmed the repeated attempts, a couple of half-finished starts and a stumble."
 }

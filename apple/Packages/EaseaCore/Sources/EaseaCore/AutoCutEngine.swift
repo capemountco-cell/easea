@@ -34,6 +34,8 @@ public struct CutOptions: Codable, Hashable, Sendable {
 /// drops fillers, false starts and dead air.
 public struct AutoCutEngine: Sendable {
     public var options: CutOptions
+    /// Also find false starts by sound (AcousticRetakes) when retake removal is on.
+    public var listens = true
 
     public init(options: CutOptions = CutOptions()) { self.options = options }
 
@@ -50,12 +52,19 @@ public struct AutoCutEngine: Sendable {
 
     /// On-device editing with rules: retakes, restarts, fillers and pauses.
     public func makeCut(sources: [SourceAnalysis]) -> (EditDecisionList, CutReport) {
-        let (kept, retakes, fillers) = ruleKept(sources)
-        return assemble(sources: sources, kept: kept, retakes: retakes, fillers: fillers, rambling: nil)
+        let (kept, retakes, fillers, heard) = ruleKept(sources)
+        return assemble(sources: sources, kept: kept, retakes: retakes, fillers: fillers, rambling: nil, heardCuts: heard)
     }
 
-    /// The words the rules keep in each source, plus counts of retakes and fillers removed.
-    func ruleKept(_ sources: [SourceAnalysis]) -> ([[Word]], Int, Int) {
+    /// False starts found by sound, per source.
+    func acousticCuts(_ sources: [SourceAnalysis]) -> [[ClosedRange<Double>]] {
+        guard options.removeRetakes, listens else { return sources.map { _ in [] } }
+        return sources.map { $0.heardRetakes ?? AcousticRetakes.detect($0) }
+    }
+
+    /// The words the rules keep in each source, counts of retakes and fillers removed, and the
+    /// false starts found by sound (time spans per source).
+    func ruleKept(_ sources: [SourceAnalysis]) -> ([[Word]], Int, Int, [[ClosedRange<Double>]]) {
         var retakes = 0
         var fillers = 0
 
@@ -81,7 +90,16 @@ public struct AutoCutEngine: Sendable {
 
         var kept = Array(repeating: [Word](), count: sources.count)
         for w in phrases.flatMap(\.words) { kept[w.source].append(w.word) }
-        return (kept, retakes, fillers)
+        // 3. False starts found by sound: drop the words heard inside them.
+        let heard = acousticCuts(sources)
+        for (s, cuts) in heard.enumerated() {
+            for cut in cuts {
+                let before = kept[s].count
+                kept[s].removeAll { Self.inside($0, cut) }
+                if kept[s].count < before || !sources[s].words.contains(where: { Self.inside($0, cut) }) { retakes += 1 }
+            }
+        }
+        return (kept, retakes, fillers, heard)
     }
 
     /// Applies an edit decided elsewhere (the Claude editor): `plan` names the words to drop;
@@ -90,8 +108,10 @@ public struct AutoCutEngine: Sendable {
     /// editors miss different retakes, so together they catch more.
     public func makeCut(sources: [SourceAnalysis], plan: CutPlan, alsoRules: Bool = false) -> (EditDecisionList, CutReport) {
         var removed = Set<WordRef>()
+        var heard: [[ClosedRange<Double>]] = []
         if alsoRules {
-            let (ruleWords, _, _) = ruleKept(sources)
+            let (ruleWords, _, _, ruleHeard) = ruleKept(sources)
+            heard = ruleHeard
             for (s, source) in sources.enumerated() {
                 let keptStarts = Set(ruleWords[s].map(\.start))
                 for (i, w) in source.words.enumerated() where !keptStarts.contains(w.start) {
@@ -122,7 +142,7 @@ public struct AutoCutEngine: Sendable {
                 .map(\.element)
                 .sorted { $0.start < $1.start }
         }
-        var (edl, report) = assemble(sources: sources, kept: kept, retakes: retakes, fillers: fillers, rambling: rambling)
+        var (edl, report) = assemble(sources: sources, kept: kept, retakes: retakes, fillers: fillers, rambling: rambling, heardCuts: heard)
         report.summary = plan.summary.isEmpty ? nil : plan.summary
         return (edl, report)
     }
@@ -144,8 +164,15 @@ public struct AutoCutEngine: Sendable {
         return (lo, hi)
     }
 
+    /// Most of a word's timing falls inside the span.
+    static func inside(_ w: Word, _ span: ClosedRange<Double>) -> Bool {
+        let overlap = min(w.end, span.upperBound) - max(w.start, span.lowerBound)
+        return overlap > 0 && overlap >= 0.5 * max(0.01, w.end - w.start)
+    }
+
     /// Builds clips around the kept words of each source.
-    func assemble(sources: [SourceAnalysis], kept: [[Word]], retakes: Int, fillers: Int, rambling: Int?) -> (EditDecisionList, CutReport) {
+    func assemble(sources: [SourceAnalysis], kept: [[Word]], retakes: Int, fillers: Int, rambling: Int?,
+                  heardCuts: [[ClosedRange<Double>]] = []) -> (EditDecisionList, CutReport) {
         let footage = sources.reduce(0) { $0 + $1.duration }
         var clips: [Clip] = []
         for (i, source) in sources.enumerated() {
@@ -164,6 +191,20 @@ public struct AutoCutEngine: Sendable {
             clips += speechRanges(words, removed: removed, source: source).map {
                 Clip(sourceIndex: i, start: $0.lowerBound, end: $0.upperBound)
             }
+        }
+        // False starts found by sound may hold no recognized words; take their audio out too.
+        clips = clips.flatMap { clip in
+            var pieces = [clip]
+            for cut in heardCuts.indices.contains(clip.sourceIndex) ? heardCuts[clip.sourceIndex] : [] {
+                pieces = pieces.flatMap { p -> [Clip] in
+                    guard cut.lowerBound < p.end, cut.upperBound > p.start else { return [p] }
+                    var out: [Clip] = []
+                    if cut.lowerBound > p.start { out.append(Clip(sourceIndex: p.sourceIndex, start: p.start, end: cut.lowerBound)) }
+                    if cut.upperBound < p.end { out.append(Clip(sourceIndex: p.sourceIndex, start: cut.upperBound, end: p.end)) }
+                    return out
+                }
+            }
+            return pieces
         }
         clips = clips.filter { $0.duration >= options.minClip }
         // Viral edits open on the first word (the hook), so the very first clip gets no lead-in.

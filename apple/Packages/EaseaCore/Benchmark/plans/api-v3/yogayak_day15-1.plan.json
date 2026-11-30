@@ -3,13 +3,7 @@
   {
    "source": 0,
    "first_word": 9,
-   "last_word": 24,
-   "reason": "retake"
-  },
-  {
-   "source": 0,
-   "first_word": 26,
-   "last_word": 39,
+   "last_word": 38,
    "reason": "retake"
   },
   {
@@ -21,35 +15,35 @@
   {
    "source": 0,
    "first_word": 69,
-   "last_word": 84,
+   "last_word": 87,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 85,
-   "last_word": 85,
+   "first_word": 115,
+   "last_word": 127,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 144,
+   "last_word": 154,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 193,
+   "last_word": 193,
    "reason": "filler"
   },
   {
    "source": 0,
-   "first_word": 116,
-   "last_word": 128,
-   "reason": "retake"
-  },
-  {
-   "source": 0,
-   "first_word": 145,
-   "last_word": 155,
-   "reason": "retake"
-  },
-  {
-   "source": 0,
-   "first_word": 194,
-   "last_word": 194,
-   "reason": "filler"
+   "first_word": 207,
+   "last_word": 207,
+   "reason": "off_script"
   }
  ],
  "corrections": [],
  "title": "Water Fasting at a Birthday Party",
- "summary": "Kept your best take of each line about the table, the birthday cake and water fasting, and trimmed the repeats and a few ums along the way."
+ "summary": "Kept your best take of each line, tightened the birthday cake moment, and cleared out a few ums and a stray ending word."
 }

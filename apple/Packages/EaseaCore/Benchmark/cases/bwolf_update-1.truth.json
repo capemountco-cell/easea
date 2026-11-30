@@ -5,16 +5,16 @@
    4.18
   ],
   [
-   27.875,
-   46.835
+   28.395,
+   47.355
   ],
   [
-   55.109,
-   61.169
+   55.43,
+   61.49
   ],
   [
-   68.621,
-   76.401
+   69.315,
+   77.095
   ]
  ],
  "junk": [
@@ -26,77 +26,77 @@
   {
    "type": "retake",
    "start": 4.18,
-   "end": 14.23
+   "end": 13.269
   },
   {
    "type": "pause",
-   "start": 14.23,
-   "end": 15.122
+   "start": 13.269,
+   "end": 14.161
   },
   {
    "type": "retake",
-   "start": 15.122,
-   "end": 26.792
+   "start": 14.161,
+   "end": 27.312
   },
   {
    "type": "pause",
-   "start": 26.792,
-   "end": 27.875
-  },
-  {
-   "type": "filler",
-   "start": 27.935,
+   "start": 27.312,
    "end": 28.395
   },
   {
    "type": "filler",
-   "start": 32.555,
-   "end": 32.735
+   "start": 28.455,
+   "end": 28.915
   },
   {
    "type": "filler",
-   "start": 38.775,
-   "end": 39.515
+   "start": 33.075,
+   "end": 33.255
+  },
+  {
+   "type": "filler",
+   "start": 39.295,
+   "end": 40.035
   },
   {
    "type": "retake",
-   "start": 46.835,
-   "end": 50.425
+   "start": 47.355,
+   "end": 50.759
   },
   {
    "type": "pause",
-   "start": 50.425,
-   "end": 50.983
+   "start": 50.759,
+   "end": 51.318
   },
   {
    "type": "retake",
-   "start": 50.983,
-   "end": 54.193
+   "start": 51.318,
+   "end": 54.514
   },
   {
    "type": "pause",
-   "start": 54.193,
-   "end": 55.109
+   "start": 54.514,
+   "end": 55.43
   },
   {
    "type": "retake",
-   "start": 61.169,
-   "end": 65.039
+   "start": 61.49,
+   "end": 65.736
   },
   {
    "type": "pause",
-   "start": 65.039,
-   "end": 65.677
+   "start": 65.736,
+   "end": 66.374
   },
   {
    "type": "retake",
-   "start": 65.677,
-   "end": 68.007
+   "start": 66.374,
+   "end": 68.701
   },
   {
    "type": "pause",
-   "start": 68.007,
-   "end": 68.621
+   "start": 68.701,
+   "end": 69.315
   }
  ],
  "source": "bwolf_update"

@@ -16,6 +16,12 @@ Each case adds known mistakes (false starts with a retake, long pauses) to the r
 re-transcribes it with faster-whisper; `<case>.truth.json` records what should be kept and removed.
 Recreate with `make_cases.py` (see its header).
 
+Since v4, each false start is re-spoken rather than copied: rubberband changes its speed (±15%),
+pitch (±1 semitone, formants kept) and level (±3 dB), so audio matching can't win just because two
+takes are the same samples. Real retakes differ more (wording, emphasis), so treat acoustic scores as
+an upper bound. Cases also store a 16-band spectrum (`features.py`) for acoustic retake detection;
+`acoustic.py` mirrors the app's detector for tuning.
+
 ## Style references
 
 `apple/Packages/EaseaCore/Benchmark/targets/ugc-speech.json` holds pacing targets measured (by

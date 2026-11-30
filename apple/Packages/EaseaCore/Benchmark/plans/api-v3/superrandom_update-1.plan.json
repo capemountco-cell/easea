@@ -16,7 +16,7 @@
    "source": 0,
    "first_word": 38,
    "last_word": 46,
-   "reason": "rambling"
+   "reason": "retake"
   },
   {
    "source": 0,
@@ -26,18 +26,12 @@
   },
   {
    "source": 0,
-   "first_word": 106,
-   "last_word": 110,
+   "first_word": 107,
+   "last_word": 111,
    "reason": "off_script"
   }
  ],
- "corrections": [
-  {
-   "source": 0,
-   "word": 105,
-   "text": "shipping."
-  }
- ],
- "title": "My Tape Collection & Minecraft Plans",
- "summary": "Removed a couple of stumbles and filler words, dropped a repeated Minecraft question, and cut the trailing-off ending so the video wraps up cleanly."
+ "corrections": [],
+ "title": "My Free Tape Collection & Minecraft Plans",
+ "summary": "Removed a couple of filler words, a false start and a stumble, kept your stronger Minecraft-in-English line, and ended on a clean sentence instead of trailing off."
 }

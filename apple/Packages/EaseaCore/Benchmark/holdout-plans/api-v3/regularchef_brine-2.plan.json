@@ -2,36 +2,24 @@
  "cuts": [
   {
    "source": 0,
-   "first_word": 20,
+   "first_word": 19,
    "last_word": 28,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 46,
-   "last_word": 55,
+   "first_word": 111,
+   "last_word": 134,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 117,
-   "last_word": 141,
-   "reason": "retake"
-  },
-  {
-   "source": 0,
-   "first_word": 164,
-   "last_word": 168,
+   "first_word": 156,
+   "last_word": 161,
    "reason": "false_start"
   }
  ],
- "corrections": [
-  {
-   "source": 0,
-   "word": 98,
-   "text": "flavor."
-  }
- ],
- "title": "Brining vs. Marinating Explained",
- "summary": "Kept your cleanest takes on the protein breakdown, the tender-and-juicy result and the brining benefits line, and trimmed a few false starts along the way."
+ "corrections": [],
+ "title": "Brining vs. Marinating: When to Brine",
+ "summary": "Kept your cleanest takes on the brining benefits and protein lines, and trimmed a repeated phrase and two false starts."
 }

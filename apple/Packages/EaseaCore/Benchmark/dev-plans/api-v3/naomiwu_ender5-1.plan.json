@@ -3,88 +3,73 @@
   {
    "source": 0,
    "first_word": 0,
-   "last_word": 2,
+   "last_word": 1,
    "reason": "false_start"
   },
   {
    "source": 0,
    "first_word": 10,
-   "last_word": 12,
+   "last_word": 11,
    "reason": "false_start"
   },
   {
    "source": 0,
-   "first_word": 19,
-   "last_word": 20,
+   "first_word": 18,
+   "last_word": 19,
    "reason": "false_start"
   },
   {
    "source": 0,
-   "first_word": 51,
+   "first_word": 60,
    "last_word": 60,
-   "reason": "retake"
+   "reason": "stumble"
   },
   {
    "source": 0,
-   "first_word": 94,
-   "last_word": 100,
-   "reason": "retake"
+   "first_word": 77,
+   "last_word": 82,
+   "reason": "false_start"
   },
   {
    "source": 0,
-   "first_word": 124,
-   "last_word": 130,
-   "reason": "retake"
+   "first_word": 106,
+   "last_word": 112,
+   "reason": "false_start"
   },
   {
    "source": 0,
-   "first_word": 167,
-   "last_word": 181,
+   "first_word": 152,
+   "last_word": 166,
    "reason": "retake"
   }
  ],
  "corrections": [
   {
    "source": 0,
-   "word": 24,
+   "word": 23,
    "text": "reviewed"
   },
   {
    "source": 0,
-   "word": 29,
+   "word": 28,
    "text": "Teaching"
   },
   {
    "source": 0,
-   "word": 30,
+   "word": 29,
    "text": "Tech,"
   },
   {
    "source": 0,
-   "word": 43,
-   "text": "review."
-  },
-  {
-   "source": 0,
-   "word": 77,
-   "text": "ground."
-  },
-  {
-   "source": 0,
-   "word": 89,
+   "word": 71,
    "text": "it"
   },
   {
    "source": 0,
-   "word": 122,
-   "text": "young"
-  },
-  {
-   "source": 0,
    "word": 123,
-   "text": "enthusiasts."
+   "text": "drone"
   }
  ],
- "title": "A Different Kind of 3D Printer Story",
- "summary": "Cleaned up your opening false starts and trimmed the repeated lines about not having anything to add, hearing from Samuel, the 3D printer, and speaking with his teachers, so the story now flows in one smooth take."
+ "title": "The Ender 5 Plus Story",
+ "summary": "Cut several false starts, a stumbling repeat about Sam, and a trailing word so your story flows in one smooth take."
 }

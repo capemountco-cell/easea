@@ -3,65 +3,56 @@
   {
    "source": 0,
    "first_word": 0,
-   "last_word": 4,
+   "last_word": 5,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 38,
+   "last_word": 42,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 57,
-   "last_word": 64,
+   "first_word": 63,
+   "last_word": 70,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 100,
-   "last_word": 110,
+   "first_word": 106,
+   "last_word": 117,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 146,
-   "last_word": 152,
+   "first_word": 154,
+   "last_word": 160,
    "reason": "retake"
   }
  ],
  "corrections": [
   {
    "source": 0,
-   "word": 5,
-   "text": "Miles you"
+   "word": 7,
+   "text": "miles you"
   },
   {
    "source": 0,
-   "word": 17,
-   "text": "walls"
+   "word": 37,
+   "text": "deregulation,"
   },
   {
    "source": 0,
-   "word": 36,
-   "text": "deregulation. Airlines"
+   "word": 152,
+   "text": "as"
   },
   {
    "source": 0,
-   "word": 114,
-   "text": "Scandinavian"
-  },
-  {
-   "source": 0,
-   "word": 124,
-   "text": "The pitch"
-  },
-  {
-   "source": 0,
-   "word": 159,
-   "text": "Cathay"
-  },
-  {
-   "source": 0,
-   "word": 160,
-   "text": "Pacific,"
+   "word": 174,
+   "text": "world"
   }
  ],
- "title": "How Star Alliance Changed Air Travel",
- "summary": "Kept your cleanest takes of the opening line, the cost point, the list of founding airlines and the 1999 response, and trimmed the earlier attempts so the story flows in one smooth run."
+ "title": "How Airline Alliances Were Born",
+ "summary": "Kept your cleanest take of each line, dropped the opening false start, and trimmed the repeated tries at the airline lists so the story flows straight through."
 }

@@ -9,35 +9,41 @@
   {
    "source": 0,
    "first_word": 9,
-   "last_word": 41,
+   "last_word": 21,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 47,
-   "last_word": 47,
+   "first_word": 22,
+   "last_word": 22,
    "reason": "filler"
   },
   {
    "source": 0,
-   "first_word": 57,
-   "last_word": 57,
+   "first_word": 28,
+   "last_word": 28,
    "reason": "filler"
   },
   {
    "source": 0,
-   "first_word": 81,
-   "last_word": 98,
-   "reason": "false_start"
+   "first_word": 38,
+   "last_word": 39,
+   "reason": "filler"
   },
   {
    "source": 0,
-   "first_word": 99,
-   "last_word": 115,
-   "reason": "filler"
+   "first_word": 51,
+   "last_word": 73,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 96,
+   "last_word": 117,
+   "reason": "retake"
   }
  ],
  "corrections": [],
  "title": "A Quick Channel Update",
- "summary": "Kept your cleanest take of the community tab and Twitter line, cut the earlier attempts and the ums, and ended on your complete sentence about your aunt instead of the version that trailed off."
+ "summary": "Removed the 'umms', kept your fullest take of the intro, and trimmed the repeated lines about your aunt and the coroner's results so the update flows in one clear take."
 }

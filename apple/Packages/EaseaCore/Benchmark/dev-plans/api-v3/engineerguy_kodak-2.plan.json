@@ -3,51 +3,45 @@
   {
    "source": 0,
    "first_word": 19,
-   "last_word": 33,
+   "last_word": 34,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 51,
-   "last_word": 54,
+   "first_word": 97,
+   "last_word": 102,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 100,
-   "last_word": 107,
+   "first_word": 119,
+   "last_word": 126,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 124,
-   "last_word": 133,
-   "reason": "retake"
-  },
-  {
-   "source": 0,
-   "first_word": 184,
-   "last_word": 188,
+   "first_word": 165,
+   "last_word": 169,
    "reason": "retake"
   }
  ],
  "corrections": [
   {
    "source": 0,
-   "word": 112,
-   "text": "150"
+   "word": 4,
+   "text": "convenient"
   },
   {
    "source": 0,
-   "word": 90,
-   "text": "Brownie."
+   "word": 171,
+   "text": "a"
   },
   {
    "source": 0,
-   "word": 166,
-   "text": "Brownie,"
+   "word": 172,
+   "text": "man"
   }
  ],
- "title": "How Kodak Got Its Name",
- "summary": "Kept your cleanest take of each line and trimmed the repeated attempts on the camera naming, the letter K, the first-year sales, the Dalai Lama story and the closing line."
+ "title": "How Eastman Named Kodak",
+ "summary": "Kept your cleanest take of each line and trimmed the repeated starts about naming the camera, the Brownie's first year, the Dalai Lama story and the 'man of action' line."
 }

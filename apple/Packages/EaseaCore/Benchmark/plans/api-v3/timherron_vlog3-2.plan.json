@@ -2,83 +2,72 @@
  "cuts": [
   {
    "source": 0,
+   "first_word": 0,
+   "last_word": 0,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
    "first_word": 9,
-   "last_word": 15,
+   "last_word": 17,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 16,
-   "last_word": 16,
+   "first_word": 35,
+   "last_word": 35,
    "reason": "filler"
   },
   {
    "source": 0,
-   "first_word": 34,
-   "last_word": 34,
-   "reason": "filler"
-  },
-  {
-   "source": 0,
-   "first_word": 45,
-   "last_word": 50,
-   "reason": "retake"
-  },
-  {
-   "source": 0,
-   "first_word": 99,
-   "last_word": 99,
-   "reason": "filler"
-  },
-  {
-   "source": 0,
-   "first_word": 116,
-   "last_word": 119,
-   "reason": "retake"
-  },
-  {
-   "source": 0,
-   "first_word": 135,
-   "last_word": 136,
-   "reason": "filler"
-  },
-  {
-   "source": 0,
-   "first_word": 145,
-   "last_word": 147,
-   "reason": "retake"
-  },
-  {
-   "source": 0,
-   "first_word": 160,
-   "last_word": 162,
+   "first_word": 46,
+   "last_word": 59,
    "reason": "false_start"
   },
   {
    "source": 0,
-   "first_word": 169,
-   "last_word": 172,
+   "first_word": 119,
+   "last_word": 122,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 138,
+   "last_word": 138,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 148,
+   "last_word": 150,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 164,
+   "last_word": 168,
    "reason": "stumble"
   },
   {
    "source": 0,
-   "first_word": 180,
-   "last_word": 185,
-   "reason": "retake"
-  }
- ],
- "corrections": [
-  {
-   "source": 0,
-   "word": 124,
-   "text": "two"
+   "first_word": 176,
+   "last_word": 179,
+   "reason": "false_start"
   },
   {
    "source": 0,
-   "word": 126,
-   "text": "weeks?"
+   "first_word": 181,
+   "last_word": 181,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 185,
+   "last_word": 191,
+   "reason": "retake"
   }
  ],
- "title": "Quick Catch-Up Vlog",
- "summary": "Kept your cleanest take of each line, trimmed the repeated starts, and cleared out the ums and uhs while keeping all your jokes and personality."
+ "corrections": [],
+ "title": "Quick Update: Life, Accents & Stuff",
+ "summary": "Tightened your intro, removed a few false starts and repeated lines, and cleared out the ums while keeping all your jokes and asides."
 }

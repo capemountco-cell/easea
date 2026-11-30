@@ -64,6 +64,12 @@ var results: [EditorResult] = []
 if let r = try run(editor: "On-device rules", edit: { _, source in AutoCutEngine().makeCut(sources: [source]).0 }) {
     results.append(r)
 }
+// The same rules without listening for repeated audio, to show what acoustic retake detection adds.
+var wordsOnly = AutoCutEngine()
+wordsOnly.listens = false
+if let r = try run(editor: "On-device rules, words only", edit: { _, source in wordsOnly.makeCut(sources: [source]).0 }) {
+    results.append(r)
+}
 for plansURL in plansURLs {
     let label = "Claude plans (\(plansURL.lastPathComponent))"
     if let r = try run(editor: label, edit: { name, source in
@@ -80,6 +86,13 @@ for plansURL in plansURLs {
         let plan = try snake.decode(CutPlan.self, from: Data(contentsOf: url))
         let corrected = plan.applyingCorrections(to: [source])
         return AutoCutEngine().makeCut(sources: corrected, plan: plan, alsoRules: true).0
+    }) { results.append(r) }
+    if let r = try run(editor: "Claude + rules, words only (\(plansURL.lastPathComponent))", edit: { name, source in
+        let url = plansURL.appendingPathComponent("\(name).plan.json")
+        guard fm.fileExists(atPath: url.path) else { return nil }
+        let plan = try snake.decode(CutPlan.self, from: Data(contentsOf: url))
+        let corrected = plan.applyingCorrections(to: [source])
+        return wordsOnly.makeCut(sources: corrected, plan: plan, alsoRules: true).0
     }) { results.append(r) }
 }
 

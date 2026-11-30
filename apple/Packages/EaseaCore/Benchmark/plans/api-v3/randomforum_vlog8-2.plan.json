@@ -2,36 +2,30 @@
  "cuts": [
   {
    "source": 0,
-   "first_word": 22,
-   "last_word": 31,
-   "reason": "retake"
+   "first_word": 0,
+   "last_word": 0,
+   "reason": "stumble"
   },
   {
    "source": 0,
-   "first_word": 51,
-   "last_word": 54,
-   "reason": "retake"
+   "first_word": 5,
+   "last_word": 9,
+   "reason": "off_script"
   },
   {
    "source": 0,
-   "first_word": 59,
-   "last_word": 59,
-   "reason": "retake"
-  },
-  {
-   "source": 0,
-   "first_word": 61,
-   "last_word": 63,
+   "first_word": 10,
+   "last_word": 10,
    "reason": "false_start"
   },
   {
    "source": 0,
-   "first_word": 66,
-   "last_word": 71,
-   "reason": "stumble"
+   "first_word": 46,
+   "last_word": 47,
+   "reason": "false_start"
   }
  ],
  "corrections": [],
- "title": "Trying Out Thalo's Third Gear",
- "summary": "Kept your cleanest take of \"he's not gonna cry\" and \"that's this one\", and smoothed out the stumbles around the gear switch."
+ "title": "Talking Through the Area",
+ "summary": "Removed the stuck opening, a quick 'wait, what did I do?' moment, and a couple of lines that trailed off, while keeping the rest of your talk as you said it."
 }

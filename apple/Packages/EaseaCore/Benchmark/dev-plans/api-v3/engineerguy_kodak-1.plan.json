@@ -2,55 +2,55 @@
  "cuts": [
   {
    "source": 0,
-   "first_word": 37,
-   "last_word": 46,
+   "first_word": 0,
+   "last_word": 5,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 121,
-   "last_word": 121,
-   "reason": "stumble"
+   "first_word": 60,
+   "last_word": 71,
+   "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 164,
-   "last_word": 165,
-   "reason": "off_script"
+   "first_word": 155,
+   "last_word": 159,
+   "reason": "retake"
   }
  ],
  "corrections": [
   {
    "source": 0,
-   "word": 52,
-   "text": "15"
+   "word": 85,
+   "text": "150"
   },
   {
    "source": 0,
-   "word": 53,
-   "text": "cents"
+   "word": 99,
+   "text": "for example,"
   },
   {
    "source": 0,
-   "word": 55,
-   "text": "film."
+   "word": 147,
+   "text": "a"
   },
   {
    "source": 0,
-   "word": 96,
-   "text": "camera."
+   "word": 148,
+   "text": "man"
   },
   {
    "source": 0,
-   "word": 104,
-   "text": "Brownie,"
+   "word": 204,
+   "text": "why"
   },
   {
    "source": 0,
-   "word": 120,
-   "text": "tidy"
+   "word": 205,
+   "text": "wait?\""
   }
  ],
- "title": "The Story of Kodak and George Eastman",
- "summary": "Kept your cleanest take of the Brownie price line, smoothed out a small stumble near the end, and trimmed the stray words after your closing quote."
+ "title": "How Kodak Got Its Name",
+ "summary": "Kept your cleanest intro, the smooth take of the Brownie price line, and the full \"tidied up his will\" sentence, trimming the earlier attempts."
 }

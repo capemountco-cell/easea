@@ -1,6 +1,19 @@
 {
- "cuts": [],
- "corrections": [],
- "title": "What Airline Alliances Really Do for You",
- "summary": "This take was already clean and confident, so everything stayed in and only the pauses will be tightened."
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 36,
+   "last_word": 44,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 74,
+   "text": "promise."
+  }
+ ],
+ "title": "Which Airline Alliance Delivers Best?",
+ "summary": "Kept your clean take of the timetables line and trimmed the cut-off first attempt; everything else plays as you said it."
 }

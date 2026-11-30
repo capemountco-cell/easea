@@ -2,40 +2,24 @@
  "cuts": [
   {
    "source": 0,
-   "first_word": 84,
-   "last_word": 86,
-   "reason": "retake"
-  },
-  {
-   "source": 0,
-   "first_word": 104,
-   "last_word": 107,
+   "first_word": 64,
+   "last_word": 69,
    "reason": "false_start"
   },
   {
    "source": 0,
-   "first_word": 134,
-   "last_word": 140,
-   "reason": "retake"
+   "first_word": 101,
+   "last_word": 104,
+   "reason": "false_start"
   },
   {
    "source": 0,
-   "first_word": 141,
-   "last_word": 147,
+   "first_word": 131,
+   "last_word": 140,
    "reason": "false_start"
   }
  ],
  "corrections": [
-  {
-   "source": 0,
-   "word": 16,
-   "text": "mating"
-  },
-  {
-   "source": 0,
-   "word": 24,
-   "text": "mating"
-  },
   {
    "source": 0,
    "word": 45,
@@ -43,8 +27,8 @@
   },
   {
    "source": 0,
-   "word": 69,
-   "text": "placebo."
+   "word": 70,
+   "text": "But"
   },
   {
    "source": 0,
@@ -58,15 +42,10 @@
   },
   {
    "source": 0,
-   "word": 103,
-   "text": "amla."
-  },
-  {
-   "source": 0,
-   "word": 131,
+   "word": 128,
    "text": "and"
   }
  ],
  "title": "Amla vs. a Cholesterol Drug",
- "summary": "Tidied up a couple of repeated lines and false starts, and ended on your 10 to 15% cholesterol point instead of the unfinished last sentence."
+ "summary": "Trimmed three false starts and an unfinished line at the end so the study comparison plays straight through."
 }

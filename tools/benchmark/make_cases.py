@@ -10,8 +10,9 @@ messy audio, exactly as the app would. Writes for each case:
 Usage: python make_cases.py <wav dir> <transcript dir> <out dir>
 Needs: numpy, faster-whisper (and ffmpeg to make the wavs, see README).
 """
-import json, math, random, sys, wave, pathlib
+import json, math, random, subprocess, sys, tempfile, wave, pathlib
 import numpy as np
+import features
 
 RATE = 16_000
 FILLERS = {"um", "uh", "umm", "uhh", "uhm", "hmm", "er", "ah", "erm"}
@@ -67,7 +68,24 @@ def fade(clip, ms=8):
     return clip
 
 
-def build_case(audio, words, rng, target_seconds=70):
+def respeak(clip, voice):
+    """A false start is said again, not copied: vary its speed (±15%), pitch (±1 semitone, same voice)
+    and level (±3 dB), so retake detection can't rely on the two takes being identical audio."""
+    if voice is None:
+        return clip
+    tempo, semitones, gain = voice.uniform(0.85, 1.15), voice.uniform(-1, 1), voice.uniform(-3, 3)
+    with tempfile.TemporaryDirectory() as d:
+        src, dst = pathlib.Path(d, "in.wav"), pathlib.Path(d, "out.wav")
+        with wave.open(str(src), "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
+            w.writeframes((np.clip(clip, -1, 1) * 32767).astype(np.int16).tobytes())
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af",
+                        f"rubberband=tempo={tempo:.4f}:pitch={2 ** (semitones / 12):.4f}:formant=preserved,volume={gain:.2f}dB",
+                        "-ar", str(RATE), "-ac", "1", str(dst)], check=True)
+        return fade(load_wav(dst))
+
+
+def build_case(audio, words, rng, target_seconds=70, voice=None):
     sents = sentences(words)
     if len(sents) < 6:
         return None
@@ -91,7 +109,7 @@ def build_case(audio, words, rng, target_seconds=70):
             for _ in range(2 if rng.random() < 0.25 else 1):
                 k = max(2, int(len(s) * rng.uniform(0.3, 0.65)))
                 cut = s[k - 1]["end"] + 0.03
-                a, b = add(fade(audio[int(s0 * RATE):int(cut * RATE)]))
+                a, b = add(respeak(fade(audio[int(s0 * RATE):int(cut * RATE)]), voice))
                 junk.append({"type": "retake", "start": round(a, 3), "end": round(b, 3)})
                 a, b = add(room_tone(audio, rng.uniform(0.5, 1.2), rng))
                 junk.append({"type": "pause", "start": round(a, 3), "end": round(b, 3)})
@@ -125,7 +143,9 @@ def main():
         words = drop_silent_words(json.loads((transcript_dir / f"{wav.stem}.json").read_text())["words"], audio)
         for seed in (1, 2):
             rng = random.Random(f"{wav.stem}-{seed}")
-            built = build_case(audio, words, rng)
+            # Separate generator for how false starts are re-spoken, so case structure stays the same.
+            voice = random.Random(f"{wav.stem}-{seed}-voice")
+            built = build_case(audio, words, rng, voice=voice)
             if not built:
                 continue
             messy, truth = built
@@ -137,7 +157,8 @@ def main():
             name = f"{wav.stem}-{seed}"
             duration = round(len(messy) / RATE, 3)
             (out / f"{name}.json").write_text(json.dumps({"duration": duration, "words": heard,
-                                                          "loudness": {"frameDuration": 0.01, "decibels": loudness(messy)}}))
+                                                          "loudness": {"frameDuration": 0.01, "decibels": loudness(messy)},
+                                                          "spectrum": features.encode(features.compute(messy))}))
             truth["source"] = wav.stem
             (out / f"{name}.truth.json").write_text(json.dumps(truth, indent=1))
             kinds = {k: sum(1 for j in truth["junk"] if j["type"] == k) for k in ("retake", "pause", "filler")}

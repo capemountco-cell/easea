@@ -2,55 +2,56 @@
  "cuts": [
   {
    "source": 0,
-   "first_word": 29,
-   "last_word": 33,
-   "reason": "false_start"
-  },
-  {
-   "source": 0,
-   "first_word": 34,
-   "last_word": 43,
+   "first_word": 19,
+   "last_word": 34,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 148,
-   "last_word": 162,
+   "first_word": 62,
+   "last_word": 71,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 90,
+   "last_word": 95,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 155,
+   "last_word": 166,
    "reason": "false_start"
   }
  ],
  "corrections": [
   {
    "source": 0,
-   "word": 60,
+   "word": 17,
+   "text": "mating"
+  },
+  {
+   "source": 0,
+   "word": 40,
+   "text": "mating"
+  },
+  {
+   "source": 0,
+   "word": 61,
    "text": "both."
   },
   {
    "source": 0,
-   "word": 84,
-   "text": "placebo."
+   "word": 109,
+   "text": "Zocor,"
   },
   {
    "source": 0,
-   "word": 89,
-   "text": "Simvastatin,"
-  },
-  {
-   "source": 0,
-   "word": 98,
-   "text": "Zocor."
-  },
-  {
-   "source": 0,
-   "word": 116,
-   "text": "amla."
-  },
-  {
-   "source": 0,
-   "word": 160,
-   "text": "amla"
+   "word": 152,
+   "text": "and"
   }
  ],
  "title": "Amla vs. a Cholesterol Drug",
- "summary": "Kept your full insect-chamber joke in one clean take, cut a couple of false starts, and trimmed the unfinished lines at the end so the video closes on a complete thought."
+ "summary": "Kept your cleanest takes of the mating chamber joke and the study intro, cut a couple of false starts, and dropped the unfinished line at the end."
 }

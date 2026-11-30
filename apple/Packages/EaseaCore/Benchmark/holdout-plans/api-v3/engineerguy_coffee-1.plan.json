@@ -10,7 +10,7 @@
    "source": 0,
    "first_word": 29,
    "last_word": 30,
-   "reason": "stumble"
+   "reason": "false_start"
   },
   {
    "source": 0,
@@ -20,18 +20,30 @@
   },
   {
    "source": 0,
-   "first_word": 174,
-   "last_word": 180,
+   "first_word": 83,
+   "last_word": 89,
    "reason": "retake"
   },
   {
    "source": 0,
-   "first_word": 197,
+   "first_word": 107,
+   "last_word": 112,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 186,
    "last_word": 198,
-   "reason": "false_start"
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 215,
+   "last_word": 220,
+   "reason": "retake"
   }
  ],
  "corrections": [],
- "title": "Why I Own a Drip Coffee Maker",
- "summary": "Kept your cleanest opening line and the full coffee history, and trimmed a few repeated lines and false starts."
+ "title": "Why I Ditched the Percolator",
+ "summary": "Kept your cleanest take of each line and trimmed the repeated starts, so your coffee story flows from the first sip to the percolator history."
 }

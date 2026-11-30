@@ -19,13 +19,14 @@ enum AudioAnalyzer {
         if let error = session.error { throw error }
     }
 
-    /// Measures loudness (dBFS) in 10 ms windows.
-    static func loudness(of url: URL, frameDuration: Double = 0.01) async throws -> Loudness {
+    /// Measures loudness (dBFS) in 10 ms windows, and the spectrum used to hear a line said twice,
+    /// in one pass over the audio.
+    static func analyze(_ url: URL, frameDuration: Double = 0.01) async throws -> (Loudness, Spectrum?) {
         let asset = AVURLAsset(url: url)
         guard let track = try await asset.loadTracks(withMediaType: .audio).first else {
-            return Loudness(frameDuration: frameDuration, decibels: [])
+            return (Loudness(frameDuration: frameDuration, decibels: []), nil)
         }
-        let sampleRate = 16_000.0
+        let sampleRate = Double(Spectrum.sampleRate)
         let reader = try AVAssetReader(asset: asset)
         let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
             AVFormatIDKey: kAudioFormatLinearPCM,
@@ -44,6 +45,7 @@ enum AudioAnalyzer {
         var decibels: [Float] = []
         var sumSquares: Float = 0
         var count = 0
+        var spectrum = Spectrum.Builder()
 
         while let buffer = output.copyNextSampleBuffer() {
             try Task.checkCancellation()
@@ -53,6 +55,7 @@ enum AudioAnalyzer {
             samples.withUnsafeMutableBytes { raw in
                 _ = CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: length, destination: raw.baseAddress!)
             }
+            spectrum.append(samples)
             for s in samples {
                 sumSquares += s * s
                 count += 1
@@ -65,7 +68,7 @@ enum AudioAnalyzer {
         }
         if count > 0 { decibels.append(Self.db(sumSquares / Float(count))) }
         if reader.status == .failed { throw reader.error ?? CocoaError(.fileReadUnknown) }
-        return Loudness(frameDuration: frameDuration, decibels: decibels)
+        return (Loudness(frameDuration: frameDuration, decibels: decibels), spectrum.finish())
     }
 
     private static func db(_ meanSquare: Float) -> Float {
