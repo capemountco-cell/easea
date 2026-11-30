@@ -69,10 +69,13 @@ public enum AcousticRetakes {
     }
 
     /// A false start begins at a word. If the sound match starts partway through a recognized word
-    /// (a short dip in level inside it), that word belongs to the line before: start after it.
+    /// that is mostly before it (a short dip in level inside the word), that word belongs to the line
+    /// before: start after it. A word mostly after the start is the false start's own first word,
+    /// with loose timing.
     static func startAtWordBoundary(_ start: Double, before end: Double, words: [Word]) -> Double? {
         var start = start
-        for w in words where w.end - w.start <= 1.0 && w.start < start - 0.03 && w.end > start + 0.03 {
+        for w in words where w.end - w.start <= 1.0 && w.start < start - 0.03 && w.end > start + 0.03
+            && start - w.start > w.end - start {
             start = w.end
         }
         return end - start >= minTake ? start : nil
