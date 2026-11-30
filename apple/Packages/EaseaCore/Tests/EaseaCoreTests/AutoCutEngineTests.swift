@@ -150,7 +150,7 @@ final class AutoCutEngineTests: XCTestCase {
 
     func testRetakeAtTheEndOfALongerLine() {
         let w = words("you just do not feel hungry but I have been trying to get her to eat. | But I have been trying to get her to eat making her tea")
-        let source = SourceAnalysis(duration: 12, words: w)
+        let source = SourceAnalysis(duration: (w.last?.end ?? 0) + 1, words: w)
         let (edl, _) = AutoCutEngine().makeCut(sources: [source])
         XCTAssertEqual(keptText(edl, [source]), "you just do not feel hungry But I have been trying to get her to eat making her tea")
     }
