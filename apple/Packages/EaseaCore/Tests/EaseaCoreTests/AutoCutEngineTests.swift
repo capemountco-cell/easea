@@ -178,6 +178,16 @@ final class AutoCutEngineTests: XCTestCase {
         XCTAssertEqual(keptText(edl, [source]), "and bought fresh bread I went to the store yesterday")
     }
 
+    func testRetakeCutsNeverRemoveEveryCopy() {
+        // The editor marked both takes of the line as retakes. One must survive: the later take.
+        let w = words("keep a small passage of peace | keep a small passage of peace | the end")
+        let source = SourceAnalysis(duration: 9, words: w)
+        let plan = CutPlan(cuts: [CutPlan.Cut(source: 0, firstWord: 0, lastWord: 5, reason: "retake"),
+                                  CutPlan.Cut(source: 0, firstWord: 6, lastWord: 11, reason: "retake")])
+        let (edl, _) = AutoCutEngine().makeCut(sources: [source], plan: plan)
+        XCTAssertEqual(keptText(edl, [source]), "keep a small passage of peace the end")
+    }
+
     func testTrimsSilenceHiddenInsideWordTimings() {
         // The recognizer stretched "about" over a 1 s pause before it.
         var w = words("plus about this")
