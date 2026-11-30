@@ -26,6 +26,20 @@ def load_wav(path):
         return np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
 
 
+def drop_silent_words(words, audio):
+    """Speech recognizers sometimes "hear" words (often "um") in pure background noise.
+    Drop any word whose loudest moment isn't clearly above the recording's noise floor."""
+    frame = int(0.01 * RATE)
+    db = 20 * np.log10(np.maximum(np.sqrt(np.convolve(audio ** 2, np.ones(frame) / frame, "same")), 1e-7))
+    floor = float(np.percentile(db[::frame], 10))
+    kept = []
+    for w in words:
+        a, b = int(w["start"] * RATE), max(int(w["end"] * RATE), int(w["start"] * RATE) + frame)
+        if a < len(db) and float(db[a:b].max()) >= floor + 10:
+            kept.append(w)
+    return kept
+
+
 def sentences(words):
     out, cur = [], []
     for w in words:
@@ -108,7 +122,7 @@ def main():
     model = WhisperModel("base.en", device="cpu", compute_type="int8")
     for wav in sorted(wav_dir.glob("*.wav")):
         audio = load_wav(wav)
-        words = json.loads((transcript_dir / f"{wav.stem}.json").read_text())["words"]
+        words = drop_silent_words(json.loads((transcript_dir / f"{wav.stem}.json").read_text())["words"], audio)
         for seed in (1, 2):
             rng = random.Random(f"{wav.stem}-{seed}")
             built = build_case(audio, words, rng)
@@ -117,8 +131,9 @@ def main():
             messy, truth = built
             segs, _ = model.transcribe(messy, language="en", word_timestamps=True, vad_filter=False,
                                        initial_prompt="Umm, so, uh, I was like, you know, uh, gonna, um, hmm.")
-            heard = [{"text": w.word.strip(), "start": round(w.start, 3), "end": round(w.end, 3), "confidence": round(w.probability, 3)}
-                     for s in segs for w in (s.words or []) if w.word.strip()]
+            heard = drop_silent_words(
+                [{"text": w.word.strip(), "start": round(w.start, 3), "end": round(w.end, 3), "confidence": round(w.probability, 3)}
+                 for s in segs for w in (s.words or []) if w.word.strip()], messy)
             name = f"{wav.stem}-{seed}"
             duration = round(len(messy) / RATE, 3)
             (out / f"{name}.json").write_text(json.dumps({"duration": duration, "words": heard,

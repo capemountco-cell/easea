@@ -15,3 +15,18 @@ licensed videos on the Internet Archive:
 Each case adds known mistakes (false starts with a retake, long pauses) to the real speech, then
 re-transcribes it with faster-whisper; `<case>.truth.json` records what should be kept and removed.
 Recreate with `make_cases.py` (see its header).
+
+## Style references
+
+`apple/Packages/EaseaCore/Benchmark/targets/ugc-speech.json` holds pacing targets measured (by
+`style_stats.py`; only numbers are stored) from these CC BY 3.0 short-form videos, as mirrored on the
+Internet Archive:
+
+| Video | Creator | Views at archiving |
+|---|---|---|
+| [My leg stump's new costume!](https://archive.org/details/youtube-EALzXkSv5l8) | Footless Jo | 44.8M |
+| [#TheSero with Elle Edwards](https://archive.org/details/youtube-vt7kESWh8Z4) | Samsung | 18.9k |
+| [SuperSaf approved Neo QLED 8K TV](https://archive.org/details/youtube-j0CBpjS9aaQ) | Samsung | 17.6k |
+| [You don't know till you Dan O: Spicy Chicken Sandwich](https://archive.org/details/youtube-8Tlam5BARMo) | Dan-O's Seasoning | 5.7k |
+
+Provisional: four videos is a thin sample. Add more references and rerun `style_stats.py` to firm it up.
