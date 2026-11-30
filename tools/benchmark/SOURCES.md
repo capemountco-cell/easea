@@ -59,3 +59,16 @@ videos (Internet Archive mirrors; only numbers are stored). Speech-led ones (100
 | [Kodak: How George Eastman revolutionized photography](https://archive.org/details/youtube-cv2tOE4ioCI) | engineerguy | 229,735 |
 | [The Secret Ingredient That Makes This Chili Hot Dog Irresistible](https://archive.org/details/youtube-o4RjDmQFDeY) | Smokin' & Grillin with AB | 234,635 |
 | [PlayStation 5 Console Killer - $500 Gaming PC](https://archive.org/details/youtube-z3tJjb0g_hw) | KristoferYee | 1,094,480 |
+
+## Held-out cases
+
+`apple/Packages/EaseaCore/Benchmark/holdout/` is built the same way from the first 150 seconds of these
+CC BY 3.0 videos (Internet Archive mirrors). They were not inspected while tuning the editor, so their
+score is the unbiased one.
+
+| Case prefix | Video | Creator |
+|---|---|---|
+| regularchef_brine | [Why you should (almost) always brine your chicken](https://archive.org/details/youtube-RxBoYsGwm2g) | The Regular Chef |
+| engineerguy_coffee | [Coffee makers: How baseball put them in our homes](https://archive.org/details/youtube-XRCu8v9V8EY) | engineerguy |
+| smokingrilling_pattymelt | [The Most Epic Patty Melt You'll Ever Taste](https://archive.org/details/youtube-_hqCFec-iSg) | Smokin' & Grillin with AB |
+| milesahead_alliances | [I Tested All 3 Airline Alliances. Only One Is Worth It](https://archive.org/details/youtube-6qu5hUosBAY) | MilesAhead |
