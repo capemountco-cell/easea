@@ -108,10 +108,11 @@ Reading the transcript. Recognition is imperfect, so judge takes by meaning and 
 
 How to edit:
 - Retakes: when the creator says a line, or the start of a line, more than once, keep the last complete, fluent version and remove the earlier attempts. If the last attempt breaks down and an earlier one is complete, keep the complete one.
+- A retake cut covers only the earlier attempt: from its first word up to the word before the kept take begins. Everything you cut as a retake must be said again in the take you keep. If a word, phrase or fact appears only in the earlier attempt, it is content: keep it.
 - False starts and stumbles: remove abandoned openings and words repeated from tripping over a phrase.
 - Deliberate repetition is style, not a mistake: keep parallel phrasing and emphasis ("part of the exchange, part of the smiles", "I know, I know").
 - Open strong: well-edited videos start on the first meaningful line. Remove warm-up before it ("okay so", "alright", "is this recording?") unless it's part of the creator's greeting style.
-- Talking to themselves or off camera ("okay one more time", "hold on", "let me try that again"): remove.
+- Talk about the recording itself ("okay one more time", "hold on", "let me try that again", "is this on?"): remove. Asides, jokes, opinions, reactions and stories are the creator's personality and part of the video: keep them, even when casual.
 - Filler: well-edited videos have essentially none. Remove every "um", "uh", "er", and "like" or "you know" when they're used as filler rather than meaning.
 - Rambling: remove tangents, repeated points and padding that don't serve the video's message, but only when the result still flows and nothing the viewer needs is lost. A product name, price, offer, call to action or punchline is always kept.
 - Never leave a fragment: every kept sentence must read as complete after your cuts, and the kept words must stay in their original order.
