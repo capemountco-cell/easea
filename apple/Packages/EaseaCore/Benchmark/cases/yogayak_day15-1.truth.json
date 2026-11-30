@@ -1,0 +1,125 @@
+{
+ "keep": [
+  [
+   2.134,
+   3.754
+  ],
+  [
+   12.785,
+   22.005
+  ],
+  [
+   28.037,
+   37.417
+  ],
+  [
+   42.279,
+   47.398
+  ],
+  [
+   52.334,
+   61.134
+  ],
+  [
+   61.134,
+   69.094
+  ],
+  [
+   72.233,
+   75.733
+  ]
+ ],
+ "junk": [
+  {
+   "type": "pause",
+   "start": 0.0,
+   "end": 2.134
+  },
+  {
+   "type": "retake",
+   "start": 3.754,
+   "end": 7.364
+  },
+  {
+   "type": "pause",
+   "start": 7.364,
+   "end": 8.443
+  },
+  {
+   "type": "retake",
+   "start": 8.443,
+   "end": 12.233
+  },
+  {
+   "type": "pause",
+   "start": 12.233,
+   "end": 12.785
+  },
+  {
+   "type": "retake",
+   "start": 22.005,
+   "end": 27.395
+  },
+  {
+   "type": "pause",
+   "start": 27.395,
+   "end": 28.037
+  },
+  {
+   "type": "filler",
+   "start": 28.097,
+   "end": 28.537
+  },
+  {
+   "type": "retake",
+   "start": 37.417,
+   "end": 38.987
+  },
+  {
+   "type": "pause",
+   "start": 38.987,
+   "end": 39.629
+  },
+  {
+   "type": "retake",
+   "start": 39.629,
+   "end": 41.479
+  },
+  {
+   "type": "pause",
+   "start": 41.479,
+   "end": 42.279
+  },
+  {
+   "type": "retake",
+   "start": 47.398,
+   "end": 51.529
+  },
+  {
+   "type": "pause",
+   "start": 51.529,
+   "end": 52.334
+  },
+  {
+   "type": "retake",
+   "start": 69.094,
+   "end": 70.184
+  },
+  {
+   "type": "pause",
+   "start": 70.184,
+   "end": 70.738
+  },
+  {
+   "type": "retake",
+   "start": 70.738,
+   "end": 71.728
+  },
+  {
+   "type": "pause",
+   "start": 71.728,
+   "end": 72.233
+  }
+ ],
+ "source": "yogayak_day15"
+}

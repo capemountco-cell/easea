@@ -1,0 +1,105 @@
+{
+ "keep": [
+  [
+   2.397,
+   8.537
+  ],
+  [
+   9.847,
+   11.687
+  ],
+  [
+   13.352,
+   14.292
+  ],
+  [
+   16.699,
+   25.179
+  ],
+  [
+   26.875,
+   33.715
+  ],
+  [
+   43.604,
+   56.584
+  ],
+  [
+   60.941,
+   77.861
+  ]
+ ],
+ "junk": [
+  {
+   "type": "retake",
+   "start": 0.0,
+   "end": 0.65
+  },
+  {
+   "type": "pause",
+   "start": 0.65,
+   "end": 1.204
+  },
+  {
+   "type": "retake",
+   "start": 1.204,
+   "end": 1.854
+  },
+  {
+   "type": "pause",
+   "start": 1.854,
+   "end": 2.397
+  },
+  {
+   "type": "retake",
+   "start": 8.537,
+   "end": 9.307
+  },
+  {
+   "type": "pause",
+   "start": 9.307,
+   "end": 9.847
+  },
+  {
+   "type": "retake",
+   "start": 11.687,
+   "end": 12.237
+  },
+  {
+   "type": "pause",
+   "start": 12.237,
+   "end": 13.352
+  },
+  {
+   "type": "pause",
+   "start": 14.292,
+   "end": 16.699
+  },
+  {
+   "type": "pause",
+   "start": 25.179,
+   "end": 26.875
+  },
+  {
+   "type": "retake",
+   "start": 33.715,
+   "end": 42.985
+  },
+  {
+   "type": "pause",
+   "start": 42.985,
+   "end": 43.604
+  },
+  {
+   "type": "retake",
+   "start": 56.584,
+   "end": 60.154
+  },
+  {
+   "type": "pause",
+   "start": 60.154,
+   "end": 60.941
+  }
+ ],
+ "source": "randomforum_vlog8"
+}

@@ -1,0 +1,54 @@
+name: Editing benchmark
+
+# Grades the automatic editor on cases with known answers, plus style against reference videos.
+# Free: runs the on-device editor and any saved cut plans; no API calls.
+on:
+  push:
+    paths:
+      - "apple/Packages/EaseaCore/**"
+      - ".github/workflows/benchmark.yml"
+  workflow_dispatch:
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Engine unit tests
+        working-directory: apple/Packages/EaseaCore
+        run: swift test
+
+      - name: Run benchmark
+        working-directory: apple/Packages/EaseaCore
+        run: |
+          PLANS=""
+          LATEST=$(ls -d Benchmark/plans/*/ 2>/dev/null | sort | tail -1)
+          if [ -n "$LATEST" ]; then PLANS="--plans ${LATEST%/}"; fi
+          swift run -c release easea-bench Benchmark/cases $PLANS \
+            --targets Benchmark/targets/ugc-speech.json,Benchmark/targets/long-form.json \
+            --summary "$GITHUB_STEP_SUMMARY" --json benchmark-results.json
+
+      - name: Run benchmark on held-out cases
+        working-directory: apple/Packages/EaseaCore
+        run: |
+          # Cases never inspected while tuning the editor, so their score is unbiased.
+          [ -d Benchmark/holdout ] || exit 0
+          PLANS=""
+          LATEST=$(ls -d Benchmark/holdout-plans/*/ 2>/dev/null | sort | tail -1)
+          if [ -n "$LATEST" ]; then PLANS="--plans ${LATEST%/}"; fi
+          echo "# Held-out set" >> "$GITHUB_STEP_SUMMARY"
+          swift run -c release easea-bench Benchmark/holdout $PLANS \
+            --targets Benchmark/targets/ugc-speech.json,Benchmark/targets/long-form.json \
+            --summary "$GITHUB_STEP_SUMMARY" --json holdout-results.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-results
+          path: |
+            apple/Packages/EaseaCore/benchmark-results.json
+            apple/Packages/EaseaCore/holdout-results.json
+          if-no-files-found: ignore

@@ -1,0 +1,54 @@
+{
+ "contentType": "ugc-speech",
+ "videoCount": 4,
+ "excludedLowSpeech": 0,
+ "targets": {
+  "durationSec": {
+   "low": 42.13,
+   "high": 66.72,
+   "median": 52.25
+  },
+  "wordsPerMinute": {
+   "low": 184.22,
+   "high": 211.65,
+   "median": 197.5
+  },
+  "cutsPerMinute": {
+   "low": 23.62,
+   "high": 38.05,
+   "median": 29.45
+  },
+  "avgShotSec": {
+   "low": 1.59,
+   "high": 2.46,
+   "median": 2.01
+  },
+  "firstWordSec": {
+   "low": 0.0,
+   "high": 0.0,
+   "median": 0.0
+  },
+  "pauseP90Sec": {
+   "low": 0.22,
+   "high": 0.34,
+   "median": 0.31
+  },
+  "longestPauseSec": {
+   "low": 0.68,
+   "high": 0.98,
+   "median": 0.83
+  },
+  "pausesOver0_5PerMinute": {
+   "low": 3.8,
+   "high": 6.68,
+   "median": 5.22
+  },
+  "fillersPerMinute": {
+   "low": 0.0,
+   "high": 0.0,
+   "median": 0.0
+  }
+ },
+ "provisional": true,
+ "note": "Only 4 openly licensed speech-led references so far (see tools/benchmark/SOURCES.md). Add more to firm these up."
+}

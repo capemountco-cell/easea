@@ -1,0 +1,50 @@
+[
+ {
+  "file": "youtube-8Tlam5BARMo.mp4",
+  "durationSec": 89.24,
+  "wordsPerMinute": 193.6,
+  "cutsPerMinute": 33.6,
+  "avgShotSec": 1.75,
+  "firstWordSec": 0.0,
+  "pauseP90Sec": 0.3,
+  "longestPauseSec": 1.18,
+  "pausesOver0_5PerMinute": 5.38,
+  "fillersPerMinute": 0.0
+ },
+ {
+  "file": "youtube-EALzXkSv5l8.mp4",
+  "durationSec": 45.28,
+  "wordsPerMinute": 201.4,
+  "cutsPerMinute": 18.6,
+  "avgShotSec": 3.02,
+  "firstWordSec": 0.0,
+  "pauseP90Sec": 0.32,
+  "longestPauseSec": 0.92,
+  "pausesOver0_5PerMinute": 10.6,
+  "fillersPerMinute": 0.0
+ },
+ {
+  "file": "youtube-j0CBpjS9aaQ.mp4",
+  "durationSec": 59.21,
+  "wordsPerMinute": 156.1,
+  "cutsPerMinute": 25.3,
+  "avgShotSec": 2.28,
+  "firstWordSec": 0.0,
+  "pauseP90Sec": 0.38,
+  "longestPauseSec": 0.74,
+  "pausesOver0_5PerMinute": 5.07,
+  "fillersPerMinute": 0.0
+ },
+ {
+  "file": "youtube-vt7kESWh8Z4.mp4",
+  "durationSec": 32.67,
+  "wordsPerMinute": 242.4,
+  "cutsPerMinute": 51.4,
+  "avgShotSec": 1.13,
+  "firstWordSec": 0.0,
+  "pauseP90Sec": 0.0,
+  "longestPauseSec": 0.5,
+  "pausesOver0_5PerMinute": 0.0,
+  "fillersPerMinute": 0.0
+ }
+]

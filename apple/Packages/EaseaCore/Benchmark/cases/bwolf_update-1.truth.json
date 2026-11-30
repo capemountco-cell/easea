@@ -1,0 +1,103 @@
+{
+ "keep": [
+  [
+   0.0,
+   4.18
+  ],
+  [
+   27.875,
+   46.835
+  ],
+  [
+   55.109,
+   61.169
+  ],
+  [
+   68.621,
+   76.401
+  ]
+ ],
+ "junk": [
+  {
+   "type": "filler",
+   "start": 0.06,
+   "end": 0.22
+  },
+  {
+   "type": "retake",
+   "start": 4.18,
+   "end": 14.23
+  },
+  {
+   "type": "pause",
+   "start": 14.23,
+   "end": 15.122
+  },
+  {
+   "type": "retake",
+   "start": 15.122,
+   "end": 26.792
+  },
+  {
+   "type": "pause",
+   "start": 26.792,
+   "end": 27.875
+  },
+  {
+   "type": "filler",
+   "start": 27.935,
+   "end": 28.395
+  },
+  {
+   "type": "filler",
+   "start": 32.555,
+   "end": 32.735
+  },
+  {
+   "type": "filler",
+   "start": 38.775,
+   "end": 39.515
+  },
+  {
+   "type": "retake",
+   "start": 46.835,
+   "end": 50.425
+  },
+  {
+   "type": "pause",
+   "start": 50.425,
+   "end": 50.983
+  },
+  {
+   "type": "retake",
+   "start": 50.983,
+   "end": 54.193
+  },
+  {
+   "type": "pause",
+   "start": 54.193,
+   "end": 55.109
+  },
+  {
+   "type": "retake",
+   "start": 61.169,
+   "end": 65.039
+  },
+  {
+   "type": "pause",
+   "start": 65.039,
+   "end": 65.677
+  },
+  {
+   "type": "retake",
+   "start": 65.677,
+   "end": 68.007
+  },
+  {
+   "type": "pause",
+   "start": 68.007,
+   "end": 68.621
+  }
+ ],
+ "source": "bwolf_update"
+}
