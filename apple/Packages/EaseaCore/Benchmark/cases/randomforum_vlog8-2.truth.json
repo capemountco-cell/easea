@@ -1,0 +1,171 @@
+{
+ "keep": [
+  [
+   2.837,
+   4.677
+  ],
+  [
+   5.767,
+   6.707
+  ],
+  [
+   10.192,
+   15.652
+  ],
+  [
+   18.059,
+   19.959
+  ],
+  [
+   21.655,
+   28.495
+  ],
+  [
+   29.944,
+   35.884
+  ],
+  [
+   40.561,
+   45.181
+  ],
+  [
+   48.696,
+   51.186
+  ],
+  [
+   52.714,
+   54.334
+  ],
+  [
+   56.212,
+   56.992
+  ],
+  [
+   66.811,
+   70.771
+  ]
+ ],
+ "junk": [
+  {
+   "type": "retake",
+   "start": 0.0,
+   "end": 0.77
+  },
+  {
+   "type": "pause",
+   "start": 0.77,
+   "end": 1.324
+  },
+  {
+   "type": "retake",
+   "start": 1.324,
+   "end": 2.294
+  },
+  {
+   "type": "pause",
+   "start": 2.294,
+   "end": 2.837
+  },
+  {
+   "type": "retake",
+   "start": 4.677,
+   "end": 5.227
+  },
+  {
+   "type": "pause",
+   "start": 5.227,
+   "end": 5.767
+  },
+  {
+   "type": "retake",
+   "start": 6.707,
+   "end": 9.077
+  },
+  {
+   "type": "pause",
+   "start": 9.077,
+   "end": 10.192
+  },
+  {
+   "type": "pause",
+   "start": 15.652,
+   "end": 18.059
+  },
+  {
+   "type": "pause",
+   "start": 19.959,
+   "end": 21.655
+  },
+  {
+   "type": "retake",
+   "start": 28.495,
+   "end": 29.325
+  },
+  {
+   "type": "pause",
+   "start": 29.325,
+   "end": 29.944
+  },
+  {
+   "type": "retake",
+   "start": 35.884,
+   "end": 39.774
+  },
+  {
+   "type": "pause",
+   "start": 39.774,
+   "end": 40.561
+  },
+  {
+   "type": "retake",
+   "start": 45.181,
+   "end": 45.991
+  },
+  {
+   "type": "pause",
+   "start": 45.991,
+   "end": 46.89
+  },
+  {
+   "type": "retake",
+   "start": 46.89,
+   "end": 47.7
+  },
+  {
+   "type": "pause",
+   "start": 47.7,
+   "end": 48.696
+  },
+  {
+   "type": "pause",
+   "start": 51.186,
+   "end": 52.714
+  },
+  {
+   "type": "pause",
+   "start": 54.334,
+   "end": 56.212
+  },
+  {
+   "type": "retake",
+   "start": 56.992,
+   "end": 60.862
+  },
+  {
+   "type": "pause",
+   "start": 60.862,
+   "end": 61.835
+  },
+  {
+   "type": "retake",
+   "start": 61.835,
+   "end": 65.705
+  },
+  {
+   "type": "pause",
+   "start": 65.705,
+   "end": 66.811
+  }
+ ],
+ "source": "randomforum_vlog8"
+}

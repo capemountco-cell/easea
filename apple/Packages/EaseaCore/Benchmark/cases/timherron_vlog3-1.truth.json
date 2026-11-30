@@ -1,0 +1,224 @@
+{
+ "keep": [
+  [
+   2.847,
+   4.287
+  ],
+  [
+   6.251,
+   9.751
+  ],
+  [
+   12.239,
+   14.959
+  ],
+  [
+   19.002,
+   21.362
+  ],
+  [
+   23.724,
+   25.764
+  ],
+  [
+   25.764,
+   29.204
+  ],
+  [
+   35.146,
+   39.086
+  ],
+  [
+   43.009,
+   50.729
+  ],
+  [
+   50.729,
+   52.429
+  ],
+  [
+   53.769,
+   59.429
+  ],
+  [
+   61.782,
+   64.982
+  ],
+  [
+   66.552,
+   69.392
+  ],
+  [
+   69.392,
+   71.373
+  ]
+ ],
+ "junk": [
+  {
+   "type": "retake",
+   "start": 0.0,
+   "end": 0.71
+  },
+  {
+   "type": "pause",
+   "start": 0.71,
+   "end": 1.47
+  },
+  {
+   "type": "retake",
+   "start": 1.47,
+   "end": 2.3
+  },
+  {
+   "type": "pause",
+   "start": 2.3,
+   "end": 2.847
+  },
+  {
+   "type": "retake",
+   "start": 4.287,
+   "end": 5.277
+  },
+  {
+   "type": "pause",
+   "start": 5.277,
+   "end": 6.251
+  },
+  {
+   "type": "retake",
+   "start": 9.751,
+   "end": 11.141
+  },
+  {
+   "type": "pause",
+   "start": 11.141,
+   "end": 12.239
+  },
+  {
+   "type": "retake",
+   "start": 14.959,
+   "end": 16.049
+  },
+  {
+   "type": "pause",
+   "start": 16.049,
+   "end": 16.859
+  },
+  {
+   "type": "retake",
+   "start": 16.859,
+   "end": 17.849
+  },
+  {
+   "type": "pause",
+   "start": 17.849,
+   "end": 19.002
+  },
+  {
+   "type": "retake",
+   "start": 21.362,
+   "end": 22.532
+  },
+  {
+   "type": "pause",
+   "start": 22.532,
+   "end": 23.724
+  },
+  {
+   "type": "filler",
+   "start": 23.784,
+   "end": 23.784
+  },
+  {
+   "type": "retake",
+   "start": 29.204,
+   "end": 31.154
+  },
+  {
+   "type": "pause",
+   "start": 31.154,
+   "end": 32.18
+  },
+  {
+   "type": "retake",
+   "start": 32.18,
+   "end": 34.13
+  },
+  {
+   "type": "pause",
+   "start": 34.13,
+   "end": 35.146
+  },
+  {
+   "type": "filler",
+   "start": 35.206,
+   "end": 35.646
+  },
+  {
+   "type": "retake",
+   "start": 39.086,
+   "end": 42.456
+  },
+  {
+   "type": "pause",
+   "start": 42.456,
+   "end": 43.009
+  },
+  {
+   "type": "filler",
+   "start": 43.449,
+   "end": 43.669
+  },
+  {
+   "type": "filler",
+   "start": 44.129,
+   "end": 44.389
+  },
+  {
+   "type": "filler",
+   "start": 44.969,
+   "end": 45.109
+  },
+  {
+   "type": "filler",
+   "start": 46.349,
+   "end": 46.349
+  },
+  {
+   "type": "retake",
+   "start": 52.429,
+   "end": 52.859
+  },
+  {
+   "type": "pause",
+   "start": 52.859,
+   "end": 53.769
+  },
+  {
+   "type": "filler",
+   "start": 54.069,
+   "end": 54.169
+  },
+  {
+   "type": "filler",
+   "start": 56.149,
+   "end": 56.769
+  },
+  {
+   "type": "retake",
+   "start": 59.429,
+   "end": 60.799
+  },
+  {
+   "type": "pause",
+   "start": 60.799,
+   "end": 61.782
+  },
+  {
+   "type": "pause",
+   "start": 64.982,
+   "end": 66.552
+  }
+ ],
+ "source": "timherron_vlog3"
+}
