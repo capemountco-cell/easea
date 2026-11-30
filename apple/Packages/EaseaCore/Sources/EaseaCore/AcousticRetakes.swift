@@ -15,6 +15,8 @@ public enum AcousticRetakes {
     static let slack = 5
     /// Match must stand out from the rest of the recording (robust z-score) and be close in absolute terms.
     static let minScoreToChoose = 3.0, minScore = 4.0, maxCost = 13.0
+    /// Silence left between a cut and the sound next to it (runs are separated by at least 60 ms).
+    static let edgeMargin = 0.04
 
     struct Run { var start: Double; var end: Double }
 
@@ -60,7 +62,8 @@ public enum AcousticRetakes {
                 let z = (med - c.cost) / mad
                 guard z >= minScoreToChoose else { continue }
                 if z >= minScore && c.cost <= maxCost, let start = startAtWordBoundary(c.start, before: a1, words: source.words) {
-                    found.append(start...a1)
+                    // Cut a little into the silence either side, so the attack and decay of the words around it survive.
+                    found.append((start - edgeMargin)...(a1 + edgeMargin))
                 }
                 break
             }

@@ -76,7 +76,7 @@ def detect(analysis):
                 for w in analysis["words"]:
                     if (w["end"] - w["start"] <= 1.0 and w["start"] < a0 - 0.03 and w["end"] > a0 + 0.03
                             and a0 - w["start"] > w["end"] - a0): a0 = w["end"]
-                if a1 - a0 >= MIN_TAKE: found.append([a0, a1, round(z, 1), round(cost, 1)])
+                if a1 - a0 >= MIN_TAKE: found.append([a0 - 0.04, a1 + 0.04, round(z, 1), round(cost, 1)])
             break
     return found
 
