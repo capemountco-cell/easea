@@ -91,6 +91,11 @@
    "type": "pause",
    "start": 63.882,
    "end": 66.333
+  },
+  {
+   "type": "repeat",
+   "start": 4.299,
+   "end": 12.719
   }
  ],
  "source": "randomforum_vlog8"

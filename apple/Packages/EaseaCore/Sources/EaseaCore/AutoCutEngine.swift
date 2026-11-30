@@ -120,21 +120,33 @@ public struct AutoCutEngine: Sendable {
             }
         }
         var retakes = 0, fillers = 0, rambling = 0
-        for cut in plan.cuts where sources.indices.contains(cut.source) {
-            let words = sources[cut.source].words
-            let count = words.count
-            var lo = max(0, min(cut.firstWord, cut.lastWord)), hi = min(count - 1, max(cut.firstWord, cut.lastWord))
-            guard lo <= hi else { continue }
-            if ["retake", "false_start", "stumble"].contains(cut.reason) {
-                (lo, hi) = Self.trimToRepeated(lo: lo, hi: hi, words: words, fillers: options.fillerWords)
-                guard lo <= hi else { continue }
-            }
+        let retakeReasons: Set<String> = ["retake", "false_start", "stumble"]
+        func bounds(_ cut: CutPlan.Cut) -> (Int, Int)? {
+            guard sources.indices.contains(cut.source) else { return nil }
+            let count = sources[cut.source].words.count
+            let lo = max(0, min(cut.firstWord, cut.lastWord)), hi = min(count - 1, max(cut.firstWord, cut.lastWord))
+            return lo <= hi ? (lo, hi) : nil
+        }
+        // Other cuts first; then retake cuts from the last to the first, each kept only where the
+        // better take it points to survives everything else. Otherwise two editors cutting different
+        // copies of a line could remove every copy.
+        for cut in plan.cuts where !retakeReasons.contains(cut.reason) {
+            guard let (lo, hi) = bounds(cut) else { continue }
             for i in lo...hi { removed.insert(WordRef(source: cut.source, index: i)) }
-            switch cut.reason {
-            case "filler": fillers += 1
-            case "rambling", "off_script": rambling += 1
-            default: retakes += 1
+            if cut.reason == "filler" { fillers += 1 } else if ["rambling", "off_script"].contains(cut.reason) { rambling += 1 } else { retakes += 1 }
+        }
+        let retakeCuts = plan.cuts.filter { retakeReasons.contains($0.reason) }
+            .sorted { ($0.source, max($0.firstWord, $0.lastWord)) > ($1.source, max($1.firstWord, $1.lastWord)) }
+        for cut in retakeCuts {
+            guard let b = bounds(cut) else { continue }
+            var (lo, hi) = b
+            let snapshot = removed
+            (lo, hi) = Self.trimToRepeated(lo: lo, hi: hi, words: sources[cut.source].words, fillers: options.fillerWords) {
+                !snapshot.contains(WordRef(source: cut.source, index: $0))
             }
+            guard lo <= hi else { continue }
+            for i in lo...hi { removed.insert(WordRef(source: cut.source, index: i)) }
+            retakes += 1
         }
         let kept = sources.enumerated().map { s, source in
             source.words.enumerated()
@@ -150,8 +162,10 @@ public struct AutoCutEngine: Sendable {
     /// A retake is an earlier try of something said again, so words at the edges of a retake cut that
     /// are never said again are real content: keep them. Only the edges are trimmed, so a take that
     /// was re-worded in the middle is still removed.
-    static func trimToRepeated(lo: Int, hi: Int, words: [Word], fillers: Set<String>) -> (Int, Int) {
-        let ahead = words[min(words.count, hi + 1)..<min(words.count, hi + 1 + 60)].map(\.normalized)
+    /// `survives`: whether a later word stays in the edit; only surviving words count as the better take.
+    static func trimToRepeated(lo: Int, hi: Int, words: [Word], fillers: Set<String>,
+                               survives: (Int) -> Bool = { _ in true }) -> (Int, Int) {
+        let ahead = (min(words.count, hi + 1)..<min(words.count, hi + 1 + 60)).filter(survives).map { words[$0].normalized }
         func repeated(_ i: Int) -> Bool {
             let t = words[i].normalized
             // Fragments ("f…"), fillers and tiny words don't count as content.
@@ -161,6 +175,10 @@ public struct AutoCutEngine: Sendable {
         var lo = lo, hi = hi
         while hi >= lo, !repeated(hi) { hi -= 1 }
         while lo <= hi, !repeated(lo) { lo += 1 }
+        // Most of what's left must be said again, or this isn't an earlier take of anything that stays.
+        let content = lo <= hi ? (lo...hi).filter { words[$0].normalized.count > 2 && !fillers.contains(words[$0].normalized) } : []
+        let again = content.filter { i in ahead.contains { same(words[i].normalized, $0) } }.count
+        if !content.isEmpty, again * 2 < content.count { return (lo, lo - 1) }
         return (lo, hi)
     }
 

@@ -7,7 +7,7 @@ messy audio, exactly as the app would. Writes for each case:
   <case>.json        the app's SourceAnalysis: duration, words (with timings), loudness
   <case>.truth.json  which spans are good content and which are junk, by type
 
-Usage: python make_cases.py <wav dir> <transcript dir> <out dir>
+Usage: python make_cases.py <wav dir> <transcript dir> <out dir> [--truth-only]
 Needs: numpy, faster-whisper (and ffmpeg to make the wavs, see README).
 """
 import json, math, random, subprocess, sys, tempfile, wave, pathlib
@@ -85,12 +85,57 @@ def respeak(clip, voice):
         return fade(load_wav(dst))
 
 
+def lcs(a, b):
+    prev = [0] * (len(b) + 1)
+    for x in a:
+        cur = [0] * (len(b) + 1)
+        for j, y in enumerate(b):
+            cur[j + 1] = prev[j] + 1 if x == y else max(prev[j + 1], cur[j])
+        prev = cur
+    return prev[-1]
+
+
+def natural_repeats(spoken):
+    """Retakes the original speaker made ("I'm back to the - I'm back to the point", or a line said
+    twice). Editing the earlier copy out is right, keeping it is acceptable: mark it "repeat", which
+    the scorecard neither requires nor forbids. The last copy stays required content."""
+    out = []
+    def span(ws):
+        return {"type": "repeat", "start": round(ws[0][1], 3), "end": round(ws[-1][2], 3)}
+    for i, sent in enumerate(spoken):
+        toks = [w for w in sent if w[0] and w[0] not in FILLERS]
+        # A whole line said again in the next line or two.
+        later = [w[0] for s2 in spoken[i + 1:i + 3] for w in s2 if w[0] and w[0] not in FILLERS]
+        n = min(8, len(toks))
+        if n >= 2 and later:
+            a = [w[0] for w in toks[:n]]
+            if a[0] in later[:2] and lcs(a, later[:n + 2]) / n >= 0.6:
+                out.append(span(sent)); continue
+        # A restart inside the line: the same 2+ words again a few words later.
+        words = [w for w in sent if w[0]]
+        k = [w[0] for w in words]
+        marked_to = -1
+        for size in (4, 3, 2):
+            for x in range(len(k) - 2 * size + 1):
+                if x <= marked_to:
+                    continue
+                for y in range(x + size, min(len(k) - size, x + size + 6) + 1):
+                    between, after = k[x + size:y], k[y + size:y + size + (y - x - size)]
+                    # A restart re-says the same thing: what came between the copies must be what follows
+                    # the second copy. "part of the exchange, part of the smiles" is deliberate.
+                    if k[x:x + size] == k[y:y + size] and (not between or between == after):
+                        out.append(span(words[x:y])); marked_to = y - 1
+                        break
+    return out
+
+
 def build_case(audio, words, rng, target_seconds=70, voice=None):
     sents = sentences(words)
     if len(sents) < 6:
         return None
     start = rng.randint(0, max(0, len(sents) - 8))
     pieces, truth_keep, junk, t = [], [], [], 0.0
+    spoken = []  # kept sentences: (token, start, end) in the messy timeline
 
     def add(clip):
         nonlocal t
@@ -119,11 +164,13 @@ def build_case(audio, words, rng, target_seconds=70, voice=None):
 
         a, b = add(sentence)
         truth_keep.append([round(a, 3), round(b, 3)])
+        spoken.append([(norm(w["text"]), a + w["start"] - s0, a + w["end"] - s0) for w in s])
         for w in s:  # fillers that were already in the real speech
             if norm(w["text"]) in FILLERS:
                 junk.append({"type": "filler", "start": round(a + w["start"] - s0, 3), "end": round(a + w["end"] - s0, 3)})
         i += 1
 
+    junk += natural_repeats(spoken)
     return np.concatenate(pieces), {"keep": truth_keep, "junk": junk}
 
 
@@ -135,6 +182,7 @@ def loudness(audio, frame=0.01):
 
 def main():
     wav_dir, transcript_dir, out = map(pathlib.Path, sys.argv[1:4])
+    truth_only = "--truth-only" in sys.argv  # rewrite labels only; audio and transcripts must match
     out.mkdir(parents=True, exist_ok=True)
     from faster_whisper import WhisperModel
     model = WhisperModel("base.en", device="cpu", compute_type="int8")
@@ -149,6 +197,14 @@ def main():
             if not built:
                 continue
             messy, truth = built
+            name = f"{wav.stem}-{seed}"
+            if truth_only:
+                existing = json.loads((out / f"{name}.json").read_text())
+                assert abs(existing["duration"] - len(messy) / RATE) < 0.002, f"{name}: audio no longer matches"
+                truth["source"] = wav.stem
+                (out / f"{name}.truth.json").write_text(json.dumps(truth, indent=1))
+                print(f"{name}: {sum(1 for j in truth['junk'] if j['type'] == 'repeat')} natural repeats", flush=True)
+                continue
             segs, _ = model.transcribe(messy, language="en", word_timestamps=True, vad_filter=False,
                                        initial_prompt="Umm, so, uh, I was like, you know, uh, gonna, um, hmm.")
             heard = drop_silent_words(

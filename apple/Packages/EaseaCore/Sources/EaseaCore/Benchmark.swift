@@ -171,14 +171,21 @@ public struct StyleStats: Codable, Sendable {
     }
 
     /// Words that survive the edit, placed on the output timeline.
+    /// A word counts as kept when its voiced part is (recognizers sometimes stretch a word's timing over
+    /// seconds of silence; trimming that silence doesn't remove the word). Its timing is clipped to
+    /// the clips its sound is in.
     /// `autoZoom`: count punch-in switches as visual cuts, as the app renders them.
     public static func measure(source: SourceAnalysis, edl: EditDecisionList, autoZoom: Bool = true) -> StyleStats {
         var times: [(Double, Double)] = []
+        let threshold = Scorecard.speechThreshold(source.loudness)
+        let clips = edl.clips.filter { $0.sourceIndex == 0 }
         for w in source.words {
-            let dur = max(0.01, w.end - w.start)
-            guard Scorecard.kept(w.start, w.end, in: edl.clips) / dur >= 0.8,
-                  let s = edl.outputTime(sourceIndex: 0, sourceTime: max(w.start, 0)),
-                  let e = edl.outputTime(sourceIndex: 0, sourceTime: w.end) ?? edl.outputTime(sourceIndex: 0, sourceTime: w.end - 0.02) else { continue }
+            let (vs, ve) = Scorecard.voiced(w, in: source.loudness, threshold: threshold)
+            guard Scorecard.kept(vs, ve, in: clips) / max(0.01, ve - vs) >= 0.8,
+                  let first = clips.first(where: { $0.end > vs }), let last = clips.last(where: { $0.start < ve }) else { continue }
+            let start = max(w.start, first.start, 0), end = min(w.end, last.end)
+            guard let s = edl.outputTime(sourceIndex: 0, sourceTime: start),
+                  let e = edl.outputTime(sourceIndex: 0, sourceTime: end) ?? edl.outputTime(sourceIndex: 0, sourceTime: end - 0.02) else { continue }
             times.append((s, max(s, e)))
         }
         times.sort { $0.0 < $1.0 }

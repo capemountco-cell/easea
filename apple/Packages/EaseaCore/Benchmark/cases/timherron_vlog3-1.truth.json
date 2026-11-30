@@ -209,6 +209,16 @@
    "type": "pause",
    "start": 67.421,
    "end": 68.992
+  },
+  {
+   "type": "repeat",
+   "start": 19.575,
+   "end": 20.355
+  },
+  {
+   "type": "repeat",
+   "start": 45.946,
+   "end": 46.366
   }
  ],
  "source": "timherron_vlog3"
