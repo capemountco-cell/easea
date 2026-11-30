@@ -31,9 +31,24 @@ jobs:
             --targets Benchmark/targets/ugc-speech.json,Benchmark/targets/long-form.json \
             --summary "$GITHUB_STEP_SUMMARY" --json benchmark-results.json
 
+      - name: Run benchmark on held-out cases
+        working-directory: apple/Packages/EaseaCore
+        run: |
+          # Cases never inspected while tuning the editor, so their score is unbiased.
+          [ -d Benchmark/holdout ] || exit 0
+          PLANS=""
+          LATEST=$(ls -d Benchmark/holdout-plans/*/ 2>/dev/null | sort | tail -1)
+          if [ -n "$LATEST" ]; then PLANS="--plans ${LATEST%/}"; fi
+          echo "# Held-out set" >> "$GITHUB_STEP_SUMMARY"
+          swift run -c release easea-bench Benchmark/holdout $PLANS \
+            --targets Benchmark/targets/ugc-speech.json,Benchmark/targets/long-form.json \
+            --summary "$GITHUB_STEP_SUMMARY" --json holdout-results.json
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: benchmark-results
-          path: apple/Packages/EaseaCore/benchmark-results.json
+          path: |
+            apple/Packages/EaseaCore/benchmark-results.json
+            apple/Packages/EaseaCore/holdout-results.json
           if-no-files-found: ignore

@@ -1,6 +1,7 @@
 name: iOS build
 
-# Builds an unsigned Easea.ipa (sign it with Sideloadly or AltStore) and runs the engine tests.
+# Builds an unsigned Easea.ipa (sign it with Sideloadly or AltStore), an ad-hoc signed Mac app
+# as Easea.dmg, and runs the engine and video tests.
 on:
   push:
     paths:
@@ -67,15 +68,33 @@ jobs:
           path: apple/Easea.ipa
           if-no-files-found: error
 
-      - name: Build for macOS (compile check)
+      - name: Build Mac app (Release, ad-hoc signed)
         working-directory: apple
         run: |
           set -o pipefail
+          # "-" = ad-hoc signature: required for Apple Silicon to launch it; not notarized.
           xcodebuild build \
-            -project Easea.xcodeproj -scheme Easea -configuration Debug \
+            -project Easea.xcodeproj -scheme Easea -configuration Release \
             -destination 'generic/platform=macOS' -derivedDataPath build-mac \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            | tee build-mac.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build-mac/Build/Products/Release/Easea.app
+          codesign --verify --deep --strict build-mac/Build/Products/Release/Easea.app && echo "signature ok"
+
+      - name: Package DMG
+        working-directory: apple
+        run: |
+          mkdir -p dmg
+          cp -R build-mac/Build/Products/Release/Easea.app dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname Easea -srcfolder dmg -ov -format UDZO Easea.dmg
+          ls -lh Easea.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Easea-dmg
+          path: apple/Easea.dmg
+          if-no-files-found: error
 
       - name: Upload build log on failure
         if: failure()
@@ -84,5 +103,6 @@ jobs:
           name: build-logs
           path: |
             apple/build-ios.log
+            apple/build-mac.log
             apple/render-tests.log
           if-no-files-found: ignore
