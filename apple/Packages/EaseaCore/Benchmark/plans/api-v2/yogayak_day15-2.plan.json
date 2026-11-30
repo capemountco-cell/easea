@@ -1,0 +1,25 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 10,
+   "last_word": 19,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 110,
+   "last_word": 112,
+   "reason": "filler"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 92,
+   "text": "I"
+  }
+ ],
+ "title": "Water Fasting at a Birthday Feast",
+ "summary": "Kept your cleaner take of the garlic-frying line and trimmed a filler stumble before the birthday cake moment, leaving your story and reflections intact."
+}

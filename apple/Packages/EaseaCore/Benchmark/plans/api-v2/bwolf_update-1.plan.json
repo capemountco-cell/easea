@@ -1,0 +1,37 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 0,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 9,
+   "last_word": 41,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 47,
+   "last_word": 47,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 57,
+   "last_word": 57,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 81,
+   "last_word": 115,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [],
+ "title": "A Quick Channel Update",
+ "summary": "Kept your clearest take of the community post intro, trimmed the repeated attempts and ums, and ended on your complete line about your aunt."
+}

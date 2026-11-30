@@ -32,7 +32,8 @@ let allTargets: [StyleTargets] = try (option("--targets") ?? "").split(separator
     try decoder.decode(StyleTargets.self, from: Data(contentsOf: URL(fileURLWithPath: String($0))))
 }
 let targets = allTargets.first
-let plansURL = option("--plans").map { URL(fileURLWithPath: $0) }
+// --plans a,b: grade each saved set of Claude cut plans.
+let plansURLs = (option("--plans") ?? "").split(separator: ",").map { URL(fileURLWithPath: String($0)) }
 
 struct EditorResult: Codable {
     var editor: String
@@ -63,7 +64,7 @@ var results: [EditorResult] = []
 if let r = try run(editor: "On-device rules", edit: { _, source in AutoCutEngine().makeCut(sources: [source]).0 }) {
     results.append(r)
 }
-if let plansURL {
+for plansURL in plansURLs {
     let label = "Claude plans (\(plansURL.lastPathComponent))"
     if let r = try run(editor: label, edit: { name, source in
         let url = plansURL.appendingPathComponent("\(name).plan.json")

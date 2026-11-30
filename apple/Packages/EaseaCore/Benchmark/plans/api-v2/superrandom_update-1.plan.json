@@ -1,0 +1,43 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 1,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 18,
+   "last_word": 19,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 38,
+   "last_word": 46,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 72,
+   "last_word": 73,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 107,
+   "last_word": 110,
+   "reason": "off_script"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 33,
+   "text": "Finnish"
+  }
+ ],
+ "title": "New Videos, Minecraft & My Tape Collection",
+ "summary": "Trimmed a filler intro, a false start, a repeated Minecraft question, a small stumble, and the trailing-off ending so your update flows smoothly."
+}

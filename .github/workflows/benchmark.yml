@@ -25,8 +25,8 @@ jobs:
         working-directory: apple/Packages/EaseaCore
         run: |
           PLANS=""
-          LATEST=$(ls -d Benchmark/plans/*/ 2>/dev/null | sort | tail -1)
-          if [ -n "$LATEST" ]; then PLANS="--plans ${LATEST%/}"; fi
+          SETS=$(ls -d Benchmark/plans/*/ 2>/dev/null | sed 's:/$::' | paste -sd, -)
+          if [ -n "$SETS" ]; then PLANS="--plans $SETS"; fi
           swift run -c release easea-bench Benchmark/cases $PLANS \
             --targets Benchmark/targets/ugc-speech.json,Benchmark/targets/long-form.json \
             --summary "$GITHUB_STEP_SUMMARY" --json benchmark-results.json
@@ -37,8 +37,8 @@ jobs:
           # Cases never inspected while tuning the editor, so their score is unbiased.
           [ -d Benchmark/holdout ] || exit 0
           PLANS=""
-          LATEST=$(ls -d Benchmark/holdout-plans/*/ 2>/dev/null | sort | tail -1)
-          if [ -n "$LATEST" ]; then PLANS="--plans ${LATEST%/}"; fi
+          SETS=$(ls -d Benchmark/holdout-plans/*/ 2>/dev/null | sed 's:/$::' | paste -sd, -)
+          if [ -n "$SETS" ]; then PLANS="--plans $SETS"; fi
           echo "# Held-out set" >> "$GITHUB_STEP_SUMMARY"
           swift run -c release easea-bench Benchmark/holdout $PLANS \
             --targets Benchmark/targets/ugc-speech.json,Benchmark/targets/long-form.json \
