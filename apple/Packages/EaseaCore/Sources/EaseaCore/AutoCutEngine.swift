@@ -6,7 +6,7 @@ public struct CutOptions: Codable, Hashable, Sendable {
     public var silenceThreshold: Float = -38
     /// Pauses longer than this get cut down.
     /// Viral UGC keeps pauses up to ~0.7 s (see Benchmark/targets); shorter ones stay whole.
-    public var maxPause: Double = 0.55
+    public var maxPause: Double = 0.65
     /// Breathing room kept before and after speech.
     public var padding: Double = 0.14
     /// Silence always kept either side of speech at a cut, so edits breathe instead of sounding clipped.
@@ -21,6 +21,8 @@ public struct CutOptions: Codable, Hashable, Sendable {
     public var retakeSimilarity = 0.6
     /// Clips shorter than this are dropped.
     public var minClip: Double = 0.2
+    /// Lead-in before the very first word of the video.
+    public var hookLeadIn: Double = 0.03
     public var fillerWords: Set<String> = ["um", "umm", "uh", "uhh", "uhm", "erm", "er", "ah", "hmm", "mm"]
 
     public init() {}
@@ -123,6 +125,12 @@ public struct AutoCutEngine: Sendable {
             }
         }
         clips = clips.filter { $0.duration >= options.minClip }
+        // Viral edits open on the first word (the hook), so the very first clip gets no lead-in.
+        if var first = clips.first, let firstWord = kept.indices.contains(first.sourceIndex) ? kept[first.sourceIndex].first : nil,
+           firstWord.start >= first.start, firstWord.start - first.start > options.hookLeadIn {
+            first.start = max(0, firstWord.start - options.hookLeadIn)
+            clips[0] = first
+        }
 
         let edl = EditDecisionList(clips: clips)
         let trims = countTrims(clips: clips, sources: sources)
