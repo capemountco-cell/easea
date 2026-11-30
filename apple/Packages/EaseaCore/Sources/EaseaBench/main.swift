@@ -59,12 +59,6 @@ var results: [EditorResult] = []
 if let r = try run(editor: "On-device rules", edit: { _, source in AutoCutEngine().makeCut(sources: [source]).0 }) {
     results.append(r)
 }
-// Ablation: the same rules without the audio timing repair, to show what it contributes.
-var noRepair = CutOptions()
-noRepair.refineWordTimings = false
-if let r = try run(editor: "On-device rules, no timing repair", edit: { _, source in AutoCutEngine(options: noRepair).makeCut(sources: [source]).0 }) {
-    results.append(r)
-}
 if let plansURL {
     let label = "Claude plans (\(plansURL.lastPathComponent))"
     if let r = try run(editor: label, edit: { name, source in

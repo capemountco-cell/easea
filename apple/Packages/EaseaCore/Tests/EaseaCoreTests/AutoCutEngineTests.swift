@@ -148,6 +148,27 @@ final class AutoCutEngineTests: XCTestCase {
         XCTAssertFalse(AutoZoom.isZoomed(at: 1, switches: times))
     }
 
+    func testRetakeAtTheEndOfALongerLine() {
+        let w = words("you just do not feel hungry but I have been trying to get her to eat. | But I have been trying to get her to eat making her tea")
+        let source = SourceAnalysis(duration: 12, words: w)
+        let (edl, _) = AutoCutEngine().makeCut(sources: [source])
+        XCTAssertEqual(keptText(edl, [source]), "you just do not feel hungry But I have been trying to get her to eat making her tea")
+    }
+
+    func testRestartAcrossADash() {
+        let w = words("anyway lots of us - anyway lots of us good students")
+        let source = SourceAnalysis(duration: 6, words: w)
+        let (edl, _) = AutoCutEngine().makeCut(sources: [source])
+        XCTAssertEqual(keptText(edl, [source]), "anyway lots of us good students")
+    }
+
+    func testPartialWordFalseStart() {
+        let w = words("G rock. | rock. | G rockin around town doing stuff")
+        let source = SourceAnalysis(duration: 9, words: w)
+        let (edl, _) = AutoCutEngine().makeCut(sources: [source])
+        XCTAssertEqual(keptText(edl, [source]), "G rockin around town doing stuff")
+    }
+
     func testAppliesClaudePlan() {
         // Claude decided: drop the first take (words 0-3) and the filler "um" (word 8).
         let w = words("hey guys today I | hey guys today I um want this")
