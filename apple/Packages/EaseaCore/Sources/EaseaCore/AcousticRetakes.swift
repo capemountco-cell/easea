@@ -59,11 +59,23 @@ public enum AcousticRetakes {
                 let mad = 1.4826 * median(costs.map { abs($0 - med) }) + 1e-6
                 let z = (med - c.cost) / mad
                 guard z >= minScoreToChoose else { continue }
-                if z >= minScore && c.cost <= maxCost { found.append(c.start...a1) }
+                if z >= minScore && c.cost <= maxCost, let start = startAtWordBoundary(c.start, before: a1, words: source.words) {
+                    found.append(start...a1)
+                }
                 break
             }
         }
         return merge(found)
+    }
+
+    /// A false start begins at a word. If the sound match starts partway through a recognized word
+    /// (a short dip in level inside it), that word belongs to the line before: start after it.
+    static func startAtWordBoundary(_ start: Double, before end: Double, words: [Word]) -> Double? {
+        var start = start
+        for w in words where w.end - w.start <= 1.0 && w.start < start - 0.03 && w.end > start + 0.03 {
+            start = w.end
+        }
+        return end - start >= minTake ? start : nil
     }
 
     /// Per-band mean removed over the recording (microphone/room), then per-frame mean (loudness),

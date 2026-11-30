@@ -71,7 +71,11 @@ def detect(analysis):
             med = np.median(rc); mad = 1.4826 * np.median(np.abs(rc - med)) + 1e-6
             z = (med - cost) / mad
             if z < MIN_Z_CHOOSE: continue
-            if z >= MIN_Z and cost <= MAX_COST: found.append([a0, a1, round(z, 1), round(cost, 1)])
+            if z >= MIN_Z and cost <= MAX_COST:
+                # Starting partway through a recognized word: that word belongs to the line before.
+                for w in analysis["words"]:
+                    if w["end"] - w["start"] <= 1.0 and w["start"] < a0 - 0.03 and w["end"] > a0 + 0.03: a0 = w["end"]
+                if a1 - a0 >= MIN_TAKE: found.append([a0, a1, round(z, 1), round(cost, 1)])
             break
     return found
 

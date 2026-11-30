@@ -101,7 +101,7 @@ func average(_ r: EditorResult, _ k: (StyleStats) -> Double) -> Double {
     r.style.values.map(k).reduce(0, +) / Double(max(1, r.style.count))
 }
 func f2(_ x: Double) -> String { String(format: "%.2f", x) }
-var md = "# Easea editing benchmark\n\n\(names.count) cases from real speech with known mistakes added. Scorecard v2: words and chops are judged on the voiced part of each word.\n\n"
+var md = "# Easea editing benchmark\n\n\(names.count) cases from real speech with known mistakes added. Scorecard v3: words and chops are judged on the voiced part of each word, and a chop needs sound at the cut.\n\n"
 for r in results {
     md += Scorecard.markdown(r.scores, title: "Correctness: \(r.editor)") + "\n"
     md += "### Style: \(r.editor)\n\n| | Words/min | Cuts/min | First word | 90% of pauses under | Longest pause | Pauses >0.5s per min |\n|---|---|---|---|---|---|---|\n"

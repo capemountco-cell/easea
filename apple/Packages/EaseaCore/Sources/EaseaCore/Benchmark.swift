@@ -25,7 +25,7 @@ public struct CaseScore: Codable, Sendable {
     public var fillersRemoved: Double
     /// Share of excess dead air removed (pauses up to 0.6 s are fine; viral UGC keeps up to ~0.7 s).
     public var deadAirRemoved: Double
-    /// Share of cut points that don't slice through a word.
+    /// Share of cut points that don't slice through a word (judged where there is sound at the cut).
     public var cleanCuts: Double
     public var overall: Double
     /// Final length / footage length.
@@ -100,13 +100,19 @@ public enum Scorecard {
         let deadAir = excessTotal <= 0 ? 1 : max(0, 1 - excessLeft / excessTotal)
 
         // 5. A cut while a word is being voiced (more than 30 ms into its sound) is an audible chop.
+        // There must be sound at the cut: recognizers sometimes stretch a word over a pause, and a cut
+        // in that silence isn't heard.
         var boundaries: [Double] = []
         for c in clips {
             if c.start > 0.05 { boundaries.append(c.start) }
             if c.end < source.duration - 0.05 { boundaries.append(c.end) }
         }
         let voicedSpans = source.words.map { voiced($0, in: source.loudness, threshold: threshold) }
-        let chops = boundaries.filter { t in voicedSpans.contains { t > $0.0 + 0.03 && t < $0.1 - 0.03 } }.count
+        func audible(_ t: Double) -> Bool {
+            guard let loud = source.loudness else { return true }
+            return loud.peak(from: t - 0.02, to: t + 0.02) >= threshold
+        }
+        let chops = boundaries.filter { t in audible(t) && voicedSpans.contains { t > $0.0 + 0.03 && t < $0.1 - 0.03 } }.count
         let clean = boundaries.isEmpty ? 1 : 1 - Double(chops) / Double(boundaries.count)
 
         let retakes = removedShare("retake")
