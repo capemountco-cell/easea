@@ -5,9 +5,12 @@ public struct CutOptions: Codable, Hashable, Sendable {
     /// Audio quieter than this counts as silence.
     public var silenceThreshold: Float = -38
     /// Pauses longer than this get cut down.
-    public var maxPause: Double = 0.35
+    /// Viral UGC keeps pauses up to ~0.7 s (see Benchmark/targets); shorter ones stay whole.
+    public var maxPause: Double = 0.55
     /// Breathing room kept before and after speech.
-    public var padding: Double = 0.08
+    public var padding: Double = 0.12
+    /// Silence always kept either side of speech at a cut, so edits breathe instead of sounding clipped.
+    public var breath: Double = 0.1
     /// A gap this long between words starts a new phrase (used for retake detection).
     public var phraseGap: Double = 0.6
     public var removeRetakes = true
@@ -176,7 +179,10 @@ public struct AutoCutEngine: Sendable {
             guard !a.isEmpty else { keep[i] = false; continue }
             let upper = min(phrases.count, i + 1 + options.retakeLookahead)
             for j in (i + 1)..<max(i + 1, upper) where keep[j] {
-                if isRetake(a, of: phrases[j].tokens) {
+                // A redo often runs on into the next line ("now we're after that." / "That time came…"),
+                // so compare with the following lines joined together.
+                let stream = (j..<min(phrases.count, j + 3)).filter { keep[$0] }.flatMap { phrases[$0].tokens }
+                if isRetake(a, of: stream) {
                     keep[i] = false
                     removed += 1
                     break
@@ -197,8 +203,12 @@ public struct AutoCutEngine: Sendable {
         guard a.count >= 2 || (a.count == 1 && b.first == a.first && earlier.count == 1) else { return false }
         let lcs = Self.lcsLength(a, b)
         let ratio = Double(lcs) / Double(a.count)
-        // The first word must match too, otherwise two lines that merely share words would collide.
-        return ratio >= options.retakeSimilarity && a.first == b.first
+        // The openings must line up, otherwise two lines that merely share words would collide.
+        // Allow one dropped word at the start, which recognizers often lose on one take.
+        let aligned = a.first == b.first
+            || (a.count > 2 && a[1] == b.first)
+            || (b.count > 2 && b[1] == a.first)
+        return ratio >= options.retakeSimilarity && aligned
     }
 
     func removeInPhraseRestarts(_ phrase: Phrase) -> (Phrase, Int) {
@@ -214,6 +224,12 @@ public struct AutoCutEngine: Sendable {
                     let maxB = min(tokens.count - n, a + n + 6)
                     guard a + n <= maxB else { continue }
                     for b in (a + n)...maxB where Array(tokens[b..<(b + n)]) == window {
+                        // A restart re-says the same thing: whatever came between the two copies must be
+                        // what follows the second copy. "part of the exchange, part of the smiles" and
+                        // "I was offered cake as I was offered food" are deliberate, so they stay.
+                        let between = Array(tokens[(a + n)..<b])
+                        let after = Array(tokens[(b + n)..<min(tokens.count, b + n + between.count)])
+                        guard between.isEmpty || between == after else { continue }
                         words.removeSubrange(a..<b)
                         removed += 1
                         changed = true
@@ -250,8 +266,9 @@ public struct AutoCutEngine: Sendable {
             var end = w.end + options.padding
             // Recognizers often stretch word boundaries into silence; tighten padding with audio.
             if let loud = source.loudness {
-                while start + 0.01 < w.start, loud.isSilent(at: start, threshold: threshold) { start += 0.01 }
-                while end - 0.01 > w.end, loud.isSilent(at: end, threshold: threshold) { end -= 0.01 }
+                let keepBefore = min(options.padding, options.breath), keepAfter = min(options.padding, options.breath)
+                while start + 0.01 < w.start - keepBefore, loud.isSilent(at: start, threshold: threshold) { start += 0.01 }
+                while end - 0.01 > w.end + keepAfter, loud.isSilent(at: end, threshold: threshold) { end -= 0.01 }
             }
             if let prev = removed.last(where: { $0.end <= w.start + 0.001 }) { start = max(start, prev.end) }
             if let next = removed.first(where: { $0.start >= w.end - 0.001 }) { end = min(end, next.start) }

@@ -75,6 +75,9 @@ enum VideoRenderer {
         let mixParams = audioTracks.map { AVMutableAudioMixInputParameters(track: $0) }
 
         let layer = AVMutableVideoCompositionLayerInstruction(assetTrack: videoTrack)
+        // Punch-in zooms on jump cuts and inside long shots, for the rhythm of viral UGC.
+        let zoomSwitches = project.autoZoom != false ? AutoZoom.switchTimes(for: edl) : []
+        let punch = punchIn(renderSize, scale: AutoZoom.scale)
         let overlap = project.overlapAudio ? audioOverlap : 0
         var cursor = CMTime.zero
         let timescale: CMTimeScale = 600
@@ -87,7 +90,15 @@ enum VideoRenderer {
             if let video = src.video {
                 try insert(CMTimeRange(start: start, duration: duration), of: video, available: src.videoRange,
                            into: videoTrack, at: cursor)
-                layer.setTransform(fitTransform(src.transform, natural: src.size, into: renderSize), at: cursor)
+                let base = fitTransform(src.transform, natural: src.size, into: renderSize)
+                let outStart = cursor.seconds, outEnd = outStart + clip.duration
+                func framing(at t: Double) -> CGAffineTransform {
+                    AutoZoom.isZoomed(at: t, switches: zoomSwitches) ? base.concatenating(punch) : base
+                }
+                layer.setTransform(framing(at: outStart), at: cursor)
+                for s in zoomSwitches where s > outStart + 0.01 && s < outEnd - 0.01 {
+                    layer.setTransform(framing(at: s), at: CMTime(seconds: s, preferredTimescale: timescale))
+                }
             } else {
                 videoTrack.insertEmptyTimeRange(CMTimeRange(start: cursor, duration: duration))
             }
@@ -147,6 +158,14 @@ enum VideoRenderer {
         if padToFullLength, filled < range.duration {
             target.insertEmptyTimeRange(CMTimeRange(start: time + filled, duration: range.duration - filled))
         }
+    }
+
+    /// Scales the frame up around a point a little above centre, where faces usually are.
+    static func punchIn(_ size: CGSize, scale: Double) -> CGAffineTransform {
+        let cx = size.width / 2, cy = size.height * 0.42
+        return CGAffineTransform(translationX: -cx, y: -cy)
+            .concatenating(CGAffineTransform(scaleX: scale, y: scale))
+            .concatenating(CGAffineTransform(translationX: cx, y: cy))
     }
 
     /// Rotates a track upright and fits it inside the render area.

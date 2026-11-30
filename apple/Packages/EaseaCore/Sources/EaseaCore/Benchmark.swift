@@ -23,7 +23,7 @@ public struct CaseScore: Codable, Sendable {
     public var retakesRemoved: Double
     /// Share of um/uh removed.
     public var fillersRemoved: Double
-    /// Share of excess dead air removed (pauses up to 0.4 s are fine).
+    /// Share of excess dead air removed (pauses up to 0.6 s are fine; viral UGC keeps up to ~0.7 s).
     public var deadAirRemoved: Double
     /// Share of cut points that don't slice through a word.
     public var cleanCuts: Double
@@ -39,7 +39,9 @@ public struct CaseScore: Codable, Sendable {
 
 public enum Scorecard {
     static let fillerWords: Set<String> = ["um", "umm", "uh", "uhh", "uhm", "erm", "er", "ah", "hmm", "mm"]
-    static let allowedPause = 0.4
+    /// Pauses this long are natural, not dead air. Reference viral edits keep pauses up to 0.68–0.98 s
+    /// (Benchmark/targets/ugc-speech.json), so 0.6 s is a conservative ceiling.
+    static let allowedPause = 0.6
 
     /// Seconds of [start, end] that survive in the edit (single-source cases).
     static func kept(_ start: Double, _ end: Double, in clips: [Clip]) -> Double {
@@ -142,7 +144,8 @@ public struct StyleStats: Codable, Sendable {
     }
 
     /// Words that survive the edit, placed on the output timeline.
-    public static func measure(source: SourceAnalysis, edl: EditDecisionList) -> StyleStats {
+    /// `autoZoom`: count punch-in switches as visual cuts, as the app renders them.
+    public static func measure(source: SourceAnalysis, edl: EditDecisionList, autoZoom: Bool = true) -> StyleStats {
         var times: [(Double, Double)] = []
         for w in source.words {
             let dur = max(0.01, w.end - w.start)
@@ -159,7 +162,7 @@ public struct StyleStats: Codable, Sendable {
         return StyleStats(
             durationSec: duration,
             wordsPerMinute: Double(times.count) / minutes,
-            cutsPerMinute: Double(max(0, edl.clips.count - 1)) / minutes,
+            cutsPerMinute: Double(autoZoom ? AutoZoom.switchTimes(for: edl).count : max(0, edl.clips.count - 1)) / minutes,
             firstWordSec: times.first?.0 ?? 0,
             pauseP90Sec: p90,
             longestPauseSec: gaps.last ?? 0,
@@ -181,8 +184,9 @@ public struct StyleTargets: Codable, Sendable {
     public var targets: [String: Range]
     public var provisional: Bool?
 
-    /// Metrics an edit controls; length and fillers depend on the footage, not the editor.
-    public static let graded = ["wordsPerMinute", "cutsPerMinute", "firstWordSec", "pauseP90Sec", "longestPauseSec", "pausesOver0_5PerMinute"]
+    /// Metrics an edit controls. Words per minute is shown but not graded: it mostly reflects how fast
+    /// the speaker talks, and length and fillers depend on the footage.
+    public static let graded = ["cutsPerMinute", "firstWordSec", "pauseP90Sec", "longestPauseSec", "pausesOver0_5PerMinute"]
 
     /// 1 inside the reference range, falling to 0 as the value moves a range-width (or more) outside it.
     public func match(_ stats: StyleStats) -> (score: Double, perMetric: [String: Double]) {

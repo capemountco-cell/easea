@@ -71,8 +71,9 @@ final class AutoCutEngineTests: XCTestCase {
         let source = SourceAnalysis(duration: 3, words: [], loudness: Loudness(frameDuration: 0.01, decibels: db))
         let (edl, _) = AutoCutEngine().makeCut(sources: [source])
         XCTAssertEqual(edl.clips.count, 1)
-        XCTAssertEqual(edl.clips[0].start, 0.92, accuracy: 0.02)
-        XCTAssertEqual(edl.clips[0].end, 2.08, accuracy: 0.02)
+        let pad = CutOptions().padding
+        XCTAssertEqual(edl.clips[0].start, 1.0 - pad, accuracy: 0.02)
+        XCTAssertEqual(edl.clips[0].end, 2.0 + pad, accuracy: 0.02)
     }
 
     func testTimelineEditing() {
@@ -99,6 +100,52 @@ final class AutoCutEngineTests: XCTestCase {
         XCTAssertEqual(timed.count, 1)
         XCTAssertEqual(timed[0].text, "goodbye now")
         XCTAssertEqual(timed[0].start, 0, accuracy: 0.001)
+    }
+
+    func testKeepsDeliberateRepetition() {
+        // Parallel phrasing is a style choice, not a restart.
+        let w = words("it is part of the exchange part of the smiles part of the yum")
+        let source = SourceAnalysis(duration: 6, words: w)
+        let (edl, _) = AutoCutEngine().makeCut(sources: [source])
+        XCTAssertEqual(keptText(edl, [source]), "it is part of the exchange part of the smiles part of the yum")
+    }
+
+    func testRetakeWhenRecognizerDropsFirstWord() {
+        let w = words("I went to the table and looked at everything | went to the table and looked at everything and smiled")
+        let source = SourceAnalysis(duration: 10, words: w)
+        let (edl, report) = AutoCutEngine().makeCut(sources: [source])
+        XCTAssertEqual(keptText(edl, [source]), "went to the table and looked at everything and smiled")
+        XCTAssertEqual(report.retakesRemoved, 1)
+    }
+
+    func testRetakeThatRunsIntoNextLine() {
+        // The redo is split over two lines; the abandoned take matches them joined.
+        let w = words("now we are after that time came for cake | now we are after that. | That time came for cake and tea")
+        let source = SourceAnalysis(duration: 12, words: w)
+        let (edl, _) = AutoCutEngine().makeCut(sources: [source])
+        XCTAssertEqual(keptText(edl, [source]), "now we are after that. That time came for cake and tea")
+    }
+
+    func testCutsKeepBreathingRoom() {
+        let w = words("one two | three four", pause: 3)
+        var db = [Float](repeating: -70, count: 600)
+        for word in w { for i in Int(word.start * 100)..<Int(word.end * 100) { db[i] = -10 } }
+        let source = SourceAnalysis(duration: 6, words: w, loudness: Loudness(frameDuration: 0.01, decibels: db))
+        let (edl, _) = AutoCutEngine().makeCut(sources: [source])
+        XCTAssertEqual(edl.clips.count, 2)
+        // Silence is kept either side of the cut instead of being trimmed to nothing.
+        XCTAssertGreaterThanOrEqual(edl.clips[0].end - w[1].end, CutOptions().breath - 0.02)
+    }
+
+    func testAutoZoomRhythm() {
+        let edl = EditDecisionList(clips: [Clip(sourceIndex: 0, start: 0, end: 1.5), Clip(sourceIndex: 0, start: 3, end: 9)])
+        let times = AutoZoom.switchTimes(for: edl)
+        // A switch at the jump cut (1.5) plus switches inside the 6 s shot, none more than 2.4 s apart.
+        XCTAssertEqual(times.first ?? -1, 1.5, accuracy: 0.001)
+        let shots = zip([0.0] + times, times + [edl.duration]).map { $1 - $0 }
+        XCTAssertTrue(shots.allSatisfy { $0 <= 2.4 + 0.001 }, "\(shots)")
+        XCTAssertTrue(AutoZoom.isZoomed(at: 2, switches: times))
+        XCTAssertFalse(AutoZoom.isZoomed(at: 1, switches: times))
     }
 
     func testAppliesClaudePlan() {

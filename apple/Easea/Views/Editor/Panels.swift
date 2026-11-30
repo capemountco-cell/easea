@@ -151,6 +151,7 @@ struct ExportPanel: View {
             .pickerStyle(.segmented)
             Toggle("HEVC (smaller files)", isOn: $project.exportSettings.hevc)
             Toggle("Overlap audio between cuts", isOn: $project.overlapAudio)
+            Toggle("Auto zoom on cuts", isOn: Binding(get: { project.autoZoom ?? true }, set: { project.autoZoom = $0 }))
 
             if let progress {
                 ProgressView(value: progress) { Text("Exporting…") }

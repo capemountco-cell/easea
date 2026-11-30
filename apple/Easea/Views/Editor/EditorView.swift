@@ -61,7 +61,7 @@ struct EditorView: View {
         .onDisappear { player.pause() }
         .onChange(of: project) { old, new in
             store.update(new)
-            if old.edl != new.edl || old.overlapAudio != new.overlapAudio {
+            if old.edl != new.edl || old.overlapAudio != new.overlapAudio || old.autoZoom != new.autoZoom {
                 player.load(project: new, sourceURLs: urls)
             }
         }

@@ -112,6 +112,8 @@ struct Project: Codable, Hashable, Identifiable {
     var captionStyle = CaptionStyle()
     var overlays: [TextOverlay] = []
 
+    /// Punch-in zooms on cuts and long shots (nil = on).
+    var autoZoom: Bool?
     /// Let each cut's audio bleed slightly into the next for smoother transitions.
     var overlapAudio = false
     var exportSettings = ExportSettings()
