@@ -8,9 +8,11 @@ let package = Package(
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "EaseaCore", targets: ["EaseaCore"]),
+        .executable(name: "easea-bench", targets: ["EaseaBench"]),
     ],
     targets: [
         .target(name: "EaseaCore"),
+        .executableTarget(name: "EaseaBench", dependencies: ["EaseaCore"]),
         .testTarget(name: "EaseaCoreTests", dependencies: ["EaseaCore"]),
     ]
 )

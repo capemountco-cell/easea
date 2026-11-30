@@ -1,0 +1,31 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 1,
+   "last_word": 1,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 19,
+   "last_word": 19,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 38,
+   "last_word": 46,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 72,
+   "last_word": 73,
+   "reason": "stumble"
+  }
+ ],
+ "corrections": [],
+ "title": "Making more videos",
+ "summary": "Removed the first try of the Minecraft line, a stumble and two uhs."
+}

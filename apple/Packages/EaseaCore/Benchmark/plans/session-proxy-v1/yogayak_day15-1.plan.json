@@ -1,0 +1,43 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 10,
+   "last_word": 39,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 63,
+   "last_word": 63,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 69,
+   "last_word": 85,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 116,
+   "last_word": 128,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 145,
+   "last_word": 155,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 194,
+   "last_word": 194,
+   "reason": "filler"
+  }
+ ],
+ "corrections": [],
+ "title": "Day 15 of the water fast",
+ "summary": "Kept your final take of the table, cake and fasting lines and removed the ums."
+}

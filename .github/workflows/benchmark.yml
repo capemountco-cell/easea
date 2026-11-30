@@ -1,0 +1,35 @@
+name: Editing benchmark
+
+# Grades the automatic editor on cases with known answers, plus style against reference videos.
+# Free: runs the on-device editor and any saved cut plans; no API calls.
+on:
+  push:
+    paths:
+      - "apple/Packages/EaseaCore/**"
+      - ".github/workflows/benchmark.yml"
+  workflow_dispatch:
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run benchmark
+        working-directory: apple/Packages/EaseaCore
+        run: |
+          PLANS=""
+          LATEST=$(ls -d Benchmark/plans/*/ 2>/dev/null | sort | tail -1)
+          if [ -n "$LATEST" ]; then PLANS="--plans ${LATEST%/}"; fi
+          swift run -c release easea-bench Benchmark/cases $PLANS \
+            --targets Benchmark/targets/ugc-speech.json \
+            --summary "$GITHUB_STEP_SUMMARY" --json benchmark-results.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-results
+          path: apple/Packages/EaseaCore/benchmark-results.json
+          if-no-files-found: ignore

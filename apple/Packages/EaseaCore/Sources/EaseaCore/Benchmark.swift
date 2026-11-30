@@ -115,3 +115,85 @@ public enum Scorecard {
         return out
     }
 }
+
+// MARK: - Style: how the finished edit moves, compared with great reference videos
+
+/// Pacing of an edit, measured the same way `tools/benchmark/style_stats.py` measures references.
+public struct StyleStats: Codable, Sendable {
+    public var durationSec: Double
+    public var wordsPerMinute: Double
+    public var cutsPerMinute: Double
+    public var firstWordSec: Double
+    public var pauseP90Sec: Double
+    public var longestPauseSec: Double
+    public var pausesOver0_5PerMinute: Double
+
+    public func value(_ key: String) -> Double? {
+        switch key {
+        case "durationSec": durationSec
+        case "wordsPerMinute": wordsPerMinute
+        case "cutsPerMinute": cutsPerMinute
+        case "firstWordSec": firstWordSec
+        case "pauseP90Sec": pauseP90Sec
+        case "longestPauseSec": longestPauseSec
+        case "pausesOver0_5PerMinute": pausesOver0_5PerMinute
+        default: nil
+        }
+    }
+
+    /// Words that survive the edit, placed on the output timeline.
+    public static func measure(source: SourceAnalysis, edl: EditDecisionList) -> StyleStats {
+        var times: [(Double, Double)] = []
+        for w in source.words {
+            let dur = max(0.01, w.end - w.start)
+            guard Scorecard.kept(w.start, w.end, in: edl.clips) / dur >= 0.8,
+                  let s = edl.outputTime(sourceIndex: 0, sourceTime: max(w.start, 0)),
+                  let e = edl.outputTime(sourceIndex: 0, sourceTime: w.end) ?? edl.outputTime(sourceIndex: 0, sourceTime: w.end - 0.02) else { continue }
+            times.append((s, max(s, e)))
+        }
+        times.sort { $0.0 < $1.0 }
+        let duration = edl.duration
+        let minutes = max(duration, 0.001) / 60
+        let gaps = zip(times, times.dropFirst()).map { max(0, $1.0 - $0.1) }.sorted()
+        let p90 = gaps.isEmpty ? 0 : gaps[min(gaps.count - 1, Int(Double(gaps.count) * 0.9))]
+        return StyleStats(
+            durationSec: duration,
+            wordsPerMinute: Double(times.count) / minutes,
+            cutsPerMinute: Double(max(0, edl.clips.count - 1)) / minutes,
+            firstWordSec: times.first?.0 ?? 0,
+            pauseP90Sec: p90,
+            longestPauseSec: gaps.last ?? 0,
+            pausesOver0_5PerMinute: Double(gaps.filter { $0 > 0.5 }.count) / minutes
+        )
+    }
+}
+
+/// Target ranges from reference videos (`Benchmark/targets/*.json`).
+public struct StyleTargets: Codable, Sendable {
+    public struct Range: Codable, Sendable {
+        public var low: Double
+        public var high: Double
+        public var median: Double
+    }
+
+    public var contentType: String
+    public var videoCount: Int
+    public var targets: [String: Range]
+    public var provisional: Bool?
+
+    /// Metrics an edit controls; length and fillers depend on the footage, not the editor.
+    public static let graded = ["wordsPerMinute", "cutsPerMinute", "firstWordSec", "pauseP90Sec", "longestPauseSec", "pausesOver0_5PerMinute"]
+
+    /// 1 inside the reference range, falling to 0 as the value moves a range-width (or more) outside it.
+    public func match(_ stats: StyleStats) -> (score: Double, perMetric: [String: Double]) {
+        var per: [String: Double] = [:]
+        for key in Self.graded {
+            guard let r = targets[key], let v = stats.value(key) else { continue }
+            let scale = max(r.high - r.low, abs(r.median) * 0.25, 0.1)
+            let distance = v < r.low ? r.low - v : (v > r.high ? v - r.high : 0)
+            per[key] = max(0, 1 - distance / scale)
+        }
+        let score = per.isEmpty ? 0 : per.values.reduce(0, +) / Double(per.count)
+        return (score, per)
+    }
+}

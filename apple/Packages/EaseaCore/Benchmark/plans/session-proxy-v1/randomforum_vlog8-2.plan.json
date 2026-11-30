@@ -1,0 +1,37 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 17,
+   "last_word": 31,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 40,
+   "last_word": 42,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 51,
+   "last_word": 54,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 59,
+   "last_word": 59,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 66,
+   "last_word": 71,
+   "reason": "stumble"
+  }
+ ],
+ "corrections": [],
+ "title": "Third gear",
+ "summary": "Kept the final take of each line and cleaned up the gear mix-up."
+}
