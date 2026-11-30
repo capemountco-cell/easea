@@ -1,0 +1,42 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 4,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 17,
+   "last_word": 19,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 45,
+   "last_word": 51,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 140,
+   "last_word": 143,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 174,
+   "text": "so"
+  },
+  {
+   "source": 0,
+   "word": 195,
+   "text": "Bunn"
+  }
+ ],
+ "title": "A Quick History of Coffee Making",
+ "summary": "Kept your clean takes and trimmed four restarted lines so the coffee history flows smoothly from start to finish."
+}

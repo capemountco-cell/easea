@@ -1,0 +1,37 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 15,
+   "last_word": 22,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 36,
+   "last_word": 40,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 60,
+   "last_word": 65,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 89,
+   "last_word": 89,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 94,
+   "last_word": 100,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [],
+ "title": "A Little Update From Me",
+ "summary": "Cleaned up a couple of repeated lines, a stumble and a few \"uh\"s and \"um\"s so your update flows smoothly from start to finish."
+}

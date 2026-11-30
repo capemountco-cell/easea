@@ -1,0 +1,36 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 33,
+   "last_word": 39,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 59,
+   "last_word": 62,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 71,
+   "last_word": 77,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 64,
+   "text": "linked"
+  },
+  {
+   "source": 0,
+   "word": 142,
+   "text": "drone"
+  }
+ ],
+ "title": "A Different Take on the Ender 5",
+ "summary": "Kept your cleanest takes, trimming the repeated reviewer shout-out, the doubled description-box line and the stumble before your 'honestly' moment."
+}

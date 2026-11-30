@@ -1,0 +1,67 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 4,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 57,
+   "last_word": 64,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 100,
+   "last_word": 110,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 146,
+   "last_word": 152,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 5,
+   "text": "Miles you"
+  },
+  {
+   "source": 0,
+   "word": 17,
+   "text": "walls"
+  },
+  {
+   "source": 0,
+   "word": 36,
+   "text": "deregulation. Airlines"
+  },
+  {
+   "source": 0,
+   "word": 114,
+   "text": "Scandinavian"
+  },
+  {
+   "source": 0,
+   "word": 124,
+   "text": "The pitch"
+  },
+  {
+   "source": 0,
+   "word": 159,
+   "text": "Cathay"
+  },
+  {
+   "source": 0,
+   "word": 160,
+   "text": "Pacific,"
+  }
+ ],
+ "title": "How Star Alliance Changed Air Travel",
+ "summary": "Kept your cleanest takes of the opening line, the cost point, the list of founding airlines and the 1999 response, and trimmed the earlier attempts so the story flows in one smooth run."
+}

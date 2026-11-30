@@ -1,0 +1,37 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 6,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 29,
+   "last_word": 30,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 54,
+   "last_word": 60,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 174,
+   "last_word": 180,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 197,
+   "last_word": 198,
+   "reason": "false_start"
+  }
+ ],
+ "corrections": [],
+ "title": "Why I Own a Drip Coffee Maker",
+ "summary": "Kept your cleanest opening line and the full coffee history, and trimmed a few repeated lines and false starts."
+}

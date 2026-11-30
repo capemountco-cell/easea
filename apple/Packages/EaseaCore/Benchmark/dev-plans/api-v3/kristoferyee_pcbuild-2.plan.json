@@ -1,0 +1,46 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 1,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 46,
+   "last_word": 56,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 57,
+   "last_word": 57,
+   "reason": "off_script"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 96,
+   "text": "Micro Center,"
+  },
+  {
+   "source": 0,
+   "word": 106,
+   "text": "Micro Center,"
+  },
+  {
+   "source": 0,
+   "word": 113,
+   "text": "Micro Center"
+  },
+  {
+   "source": 0,
+   "word": 133,
+   "text": "Micro Center"
+  }
+ ],
+ "title": "My Mission to Build the Prettiest PCs",
+ "summary": "Started you right on your story, dropped the first stumbled try at the PC-building line along with the frustrated reaction, and kept your full Micro Center sponsor segment."
+}

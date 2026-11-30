@@ -1,0 +1,53 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 19,
+   "last_word": 33,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 51,
+   "last_word": 54,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 100,
+   "last_word": 107,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 124,
+   "last_word": 133,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 184,
+   "last_word": 188,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 112,
+   "text": "150"
+  },
+  {
+   "source": 0,
+   "word": 90,
+   "text": "Brownie."
+  },
+  {
+   "source": 0,
+   "word": 166,
+   "text": "Brownie,"
+  }
+ ],
+ "title": "How Kodak Got Its Name",
+ "summary": "Kept your cleanest take of each line and trimmed the repeated attempts on the camera naming, the letter K, the first-year sales, the Dalai Lama story and the closing line."
+}

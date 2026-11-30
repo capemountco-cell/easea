@@ -1,0 +1,43 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 1,
+   "last_word": 1,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 18,
+   "last_word": 19,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 38,
+   "last_word": 46,
+   "reason": "rambling"
+  },
+  {
+   "source": 0,
+   "first_word": 72,
+   "last_word": 73,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 106,
+   "last_word": 110,
+   "reason": "off_script"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 105,
+   "text": "shipping."
+  }
+ ],
+ "title": "My Tape Collection & Minecraft Plans",
+ "summary": "Removed a couple of stumbles and filler words, dropped a repeated Minecraft question, and cut the trailing-off ending so the video wraps up cleanly."
+}

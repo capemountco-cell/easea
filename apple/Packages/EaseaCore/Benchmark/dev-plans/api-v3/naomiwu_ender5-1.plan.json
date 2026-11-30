@@ -1,0 +1,90 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 2,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 10,
+   "last_word": 12,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 19,
+   "last_word": 20,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 51,
+   "last_word": 60,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 94,
+   "last_word": 100,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 124,
+   "last_word": 130,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 167,
+   "last_word": 181,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 24,
+   "text": "reviewed"
+  },
+  {
+   "source": 0,
+   "word": 29,
+   "text": "Teaching"
+  },
+  {
+   "source": 0,
+   "word": 30,
+   "text": "Tech,"
+  },
+  {
+   "source": 0,
+   "word": 43,
+   "text": "review."
+  },
+  {
+   "source": 0,
+   "word": 77,
+   "text": "ground."
+  },
+  {
+   "source": 0,
+   "word": 89,
+   "text": "it"
+  },
+  {
+   "source": 0,
+   "word": 122,
+   "text": "young"
+  },
+  {
+   "source": 0,
+   "word": 123,
+   "text": "enthusiasts."
+  }
+ ],
+ "title": "A Different Kind of 3D Printer Story",
+ "summary": "Cleaned up your opening false starts and trimmed the repeated lines about not having anything to add, hearing from Samuel, the 3D printer, and speaking with his teachers, so the story now flows in one smooth take."
+}

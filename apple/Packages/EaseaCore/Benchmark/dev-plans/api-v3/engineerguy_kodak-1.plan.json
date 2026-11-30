@@ -1,0 +1,56 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 37,
+   "last_word": 46,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 121,
+   "last_word": 121,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 164,
+   "last_word": 165,
+   "reason": "off_script"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 52,
+   "text": "15"
+  },
+  {
+   "source": 0,
+   "word": 53,
+   "text": "cents"
+  },
+  {
+   "source": 0,
+   "word": 55,
+   "text": "film."
+  },
+  {
+   "source": 0,
+   "word": 96,
+   "text": "camera."
+  },
+  {
+   "source": 0,
+   "word": 104,
+   "text": "Brownie,"
+  },
+  {
+   "source": 0,
+   "word": 120,
+   "text": "tidy"
+  }
+ ],
+ "title": "The Story of Kodak and George Eastman",
+ "summary": "Kept your cleanest take of the Brownie price line, smoothed out a small stumble near the end, and trimmed the stray words after your closing quote."
+}

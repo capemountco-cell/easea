@@ -1,0 +1,59 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 42,
+   "last_word": 49,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 57,
+   "last_word": 67,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 68,
+   "last_word": 85,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 104,
+   "last_word": 114,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 177,
+   "last_word": 178,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 191,
+   "last_word": 198,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 143,
+   "text": "Still"
+  },
+  {
+   "source": 0,
+   "word": 144,
+   "text": "limp,"
+  },
+  {
+   "source": 0,
+   "word": 145,
+   "text": "still"
+  }
+ ],
+ "title": "Grilling Bacon on the Flat Top",
+ "summary": "Kept your best take of the imaginary line bit, cleaned up the repeated starts, and smoothed out a couple of stumbles so the cook flows straight through."
+}

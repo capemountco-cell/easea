@@ -1,0 +1,52 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 11,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 83,
+   "last_word": 85,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 97,
+   "last_word": 106,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 137,
+   "last_word": 148,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 47,
+   "text": "birthday."
+  },
+  {
+   "source": 0,
+   "word": 157,
+   "text": "Micro Center"
+  },
+  {
+   "source": 0,
+   "word": 167,
+   "text": "Micro Center,"
+  },
+  {
+   "source": 0,
+   "word": 174,
+   "text": "Micro Center"
+  }
+ ],
+ "title": "Building the Prettiest PCs",
+ "summary": "Tightened your opening to one clean intro, dropped a couple of false starts, and kept your best take of the Micro Center sponsor line."
+}

@@ -1,0 +1,72 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 84,
+   "last_word": 86,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 104,
+   "last_word": 107,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 134,
+   "last_word": 140,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 141,
+   "last_word": 147,
+   "reason": "false_start"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 16,
+   "text": "mating"
+  },
+  {
+   "source": 0,
+   "word": 24,
+   "text": "mating"
+  },
+  {
+   "source": 0,
+   "word": 45,
+   "text": "both."
+  },
+  {
+   "source": 0,
+   "word": 69,
+   "text": "placebo."
+  },
+  {
+   "source": 0,
+   "word": 73,
+   "text": "simvastatin,"
+  },
+  {
+   "source": 0,
+   "word": 82,
+   "text": "Zocor,"
+  },
+  {
+   "source": 0,
+   "word": 103,
+   "text": "amla."
+  },
+  {
+   "source": 0,
+   "word": 131,
+   "text": "and"
+  }
+ ],
+ "title": "Amla vs. a Cholesterol Drug",
+ "summary": "Tidied up a couple of repeated lines and false starts, and ended on your 10 to 15% cholesterol point instead of the unfinished last sentence."
+}

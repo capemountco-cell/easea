@@ -1,0 +1,25 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 9,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 34,
+   "last_word": 36,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 41,
+   "last_word": 44,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [],
+ "title": "Me and Anki",
+ "summary": "Trimmed two abandoned openings at the start and tightened a couple of repeated lines so your best takes play straight through."
+}

@@ -1,0 +1,56 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 29,
+   "last_word": 33,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 34,
+   "last_word": 43,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 148,
+   "last_word": 162,
+   "reason": "false_start"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 60,
+   "text": "both."
+  },
+  {
+   "source": 0,
+   "word": 84,
+   "text": "placebo."
+  },
+  {
+   "source": 0,
+   "word": 89,
+   "text": "Simvastatin,"
+  },
+  {
+   "source": 0,
+   "word": 98,
+   "text": "Zocor."
+  },
+  {
+   "source": 0,
+   "word": 116,
+   "text": "amla."
+  },
+  {
+   "source": 0,
+   "word": 160,
+   "text": "amla"
+  }
+ ],
+ "title": "Amla vs. a Cholesterol Drug",
+ "summary": "Kept your full insect-chamber joke in one clean take, cut a couple of false starts, and trimmed the unfinished lines at the end so the video closes on a complete thought."
+}

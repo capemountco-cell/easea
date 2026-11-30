@@ -1,0 +1,47 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 5,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 37,
+   "last_word": 47,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 118,
+   "last_word": 128,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 229,
+   "last_word": 231,
+   "reason": "false_start"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 77,
+   "text": "flavor,"
+  },
+  {
+   "source": 0,
+   "word": 220,
+   "text": "salt"
+  },
+  {
+   "source": 0,
+   "word": 28,
+   "text": "combined"
+  }
+ ],
+ "title": "Brining vs. Marinating: When to Brine",
+ "summary": "Kept your cleanest takes of three repeated lines and trimmed the sentence that trailed off at the very end."
+}

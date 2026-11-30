@@ -1,0 +1,79 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 4,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 11,
+   "last_word": 15,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 32,
+   "last_word": 36,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 38,
+   "last_word": 38,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 51,
+   "last_word": 57,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 67,
+   "last_word": 68,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 75,
+   "last_word": 75,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 87,
+   "last_word": 96,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 103,
+   "last_word": 131,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 134,
+   "last_word": 134,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 157,
+   "last_word": 162,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 167,
+   "last_word": 171,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [],
+ "title": "Back to the Point: My Vlog Update",
+ "summary": "Kept your best take of each line, cleared out the stuck \"the little, uh\" loop and the false starts, and removed the filler so your story flows straight through."
+}

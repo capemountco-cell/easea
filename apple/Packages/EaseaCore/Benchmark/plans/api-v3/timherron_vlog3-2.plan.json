@@ -1,0 +1,84 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 9,
+   "last_word": 15,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 16,
+   "last_word": 16,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 34,
+   "last_word": 34,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 45,
+   "last_word": 50,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 99,
+   "last_word": 99,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 116,
+   "last_word": 119,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 135,
+   "last_word": 136,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 145,
+   "last_word": 147,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 160,
+   "last_word": 162,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 169,
+   "last_word": 172,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 180,
+   "last_word": 185,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 124,
+   "text": "two"
+  },
+  {
+   "source": 0,
+   "word": 126,
+   "text": "weeks?"
+  }
+ ],
+ "title": "Quick Catch-Up Vlog",
+ "summary": "Kept your cleanest take of each line, trimmed the repeated starts, and cleared out the ums and uhs while keeping all your jokes and personality."
+}
