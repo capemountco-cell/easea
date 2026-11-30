@@ -59,6 +59,12 @@ var results: [EditorResult] = []
 if let r = try run(editor: "On-device rules", edit: { _, source in AutoCutEngine().makeCut(sources: [source]).0 }) {
     results.append(r)
 }
+// Ablation: the same rules without the audio timing repair, to show what it contributes.
+var noRepair = CutOptions()
+noRepair.refineWordTimings = false
+if let r = try run(editor: "On-device rules, no timing repair", edit: { _, source in AutoCutEngine(options: noRepair).makeCut(sources: [source]).0 }) {
+    results.append(r)
+}
 if let plansURL {
     let label = "Claude plans (\(plansURL.lastPathComponent))"
     if let r = try run(editor: label, edit: { name, source in
@@ -75,7 +81,7 @@ func average(_ r: EditorResult, _ k: (StyleStats) -> Double) -> Double {
     r.style.values.map(k).reduce(0, +) / Double(max(1, r.style.count))
 }
 func f2(_ x: Double) -> String { String(format: "%.2f", x) }
-var md = "# Easea editing benchmark\n\n\(names.count) cases from real speech with known mistakes added.\n\n"
+var md = "# Easea editing benchmark\n\n\(names.count) cases from real speech with known mistakes added. Scorecard v2: words and chops are judged on the voiced part of each word.\n\n"
 for r in results {
     md += Scorecard.markdown(r.scores, title: "Correctness: \(r.editor)") + "\n"
     md += "### Style: \(r.editor)\n\n| | Words/min | Cuts/min | First word | 90% of pauses under | Longest pause | Pauses >0.5s per min |\n|---|---|---|---|---|---|---|\n"

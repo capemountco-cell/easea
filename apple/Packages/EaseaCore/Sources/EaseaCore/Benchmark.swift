@@ -17,7 +17,7 @@ public struct BenchmarkTruth: Codable, Sendable {
 /// One case's scorecard. Each metric is 0...1; `overall` is 0...100.
 public struct CaseScore: Codable, Sendable {
     public var name: String
-    /// Good words still in the edit (cutting real content is the worst mistake).
+    /// Good words still in the edit, judged on their voiced part (cutting real content is the worst mistake).
     public var contentKept: Double
     /// Share of false starts / earlier takes removed.
     public var retakesRemoved: Double
@@ -48,8 +48,27 @@ public enum Scorecard {
         clips.reduce(0) { $0 + max(0, min(end, $1.end) - max(start, $1.start)) }
     }
 
+    /// The voiced part of a word. Recognizer timings often include silence before or after the word;
+    /// what a viewer hears is the loud part, so that's what "kept" and "chopped" are judged on.
+    static func voiced(_ w: Word, in loud: Loudness?, threshold: Float) -> (Double, Double) {
+        guard let loud, loud.frameDuration > 0 else { return (w.start, w.end) }
+        let fd = loud.frameDuration
+        let lo = max(0, Int(w.start / fd)), hi = min(loud.decibels.count, Int((w.end / fd).rounded(.up)))
+        guard lo < hi, let first = (lo..<hi).first(where: { loud.decibels[$0] >= threshold }),
+              let last = (lo..<hi).last(where: { loud.decibels[$0] >= threshold }) else { return (w.start, w.end) }
+        return (Double(first) * fd, Double(last + 1) * fd)
+    }
+
+    /// Speech level for a recording: well above its background noise.
+    static func speechThreshold(_ loud: Loudness?) -> Float {
+        guard let db = loud?.decibels, !db.isEmpty else { return -38 }
+        let floor = db.sorted()[db.count / 10]
+        return max(floor + 12, -50)
+    }
+
     public static func score(name: String, source: SourceAnalysis, truth: BenchmarkTruth, edl: EditDecisionList) -> CaseScore {
         let clips = edl.clips.filter { $0.sourceIndex == 0 }
+        let threshold = speechThreshold(source.loudness)
         let keepSpans = truth.keep.compactMap { $0.count == 2 ? ($0[0], $0[1]) : nil }
         let junk = truth.junk
 
@@ -62,8 +81,9 @@ public enum Scorecard {
                   !fillerWords.contains(w.normalized),
                   !junk.contains(where: { mid >= $0.start && mid <= $0.end }) else { continue }
             good += 1
-            let dur = max(0.01, w.end - w.start)
-            if kept(w.start, w.end, in: clips) / dur >= 0.8 { keptGood += 1 } else { lost.append(w.text) }
+            let (vs, ve) = voiced(w, in: source.loudness, threshold: threshold)
+            let dur = max(0.01, ve - vs)
+            if kept(vs, ve, in: clips) / dur >= 0.8 { keptGood += 1 } else { lost.append(w.text) }
         }
         let content = good == 0 ? 1 : Double(keptGood) / Double(good)
 
@@ -79,13 +99,14 @@ public enum Scorecard {
         let excessLeft = pauses.map { max(0, kept($0.start, $0.end, in: clips) - allowedPause) }.reduce(0, +)
         let deadAir = excessTotal <= 0 ? 1 : max(0, 1 - excessLeft / excessTotal)
 
-        // 5. Cut points inside a word (more than 30 ms in) are audible chops.
+        // 5. A cut while a word is being voiced (more than 30 ms into its sound) is an audible chop.
         var boundaries: [Double] = []
         for c in clips {
             if c.start > 0.05 { boundaries.append(c.start) }
             if c.end < source.duration - 0.05 { boundaries.append(c.end) }
         }
-        let chops = boundaries.filter { t in source.words.contains { t > $0.start + 0.03 && t < $0.end - 0.03 } }.count
+        let voicedSpans = source.words.map { voiced($0, in: source.loudness, threshold: threshold) }
+        let chops = boundaries.filter { t in voicedSpans.contains { t > $0.0 + 0.03 && t < $0.1 - 0.03 } }.count
         let clean = boundaries.isEmpty ? 1 : 1 - Double(chops) / Double(boundaries.count)
 
         let retakes = removedShare("retake")

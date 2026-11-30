@@ -23,6 +23,8 @@ public struct CutOptions: Codable, Hashable, Sendable {
     public var minClip: Double = 0.2
     /// Words longer than this are assumed to have been stretched over silence (see refineTimings).
     public var maxWordDuration: Double = 1.0
+    /// Repair stretched word timings with the audio before editing.
+    public var refineWordTimings = true
     public var fillerWords: Set<String> = ["um", "umm", "uh", "uhh", "uhm", "erm", "er", "ah", "hmm", "mm"]
 
     public init() {}
@@ -50,7 +52,7 @@ public struct AutoCutEngine: Sendable {
     /// ("really" lasting 2.7 s). Using the audio, shrink an over-long word to the last burst of
     /// speech inside it, which is where the word actually is.
     public func refineTimings(_ source: SourceAnalysis) -> SourceAnalysis {
-        guard let loud = source.loudness, loud.frameDuration > 0 else { return source }
+        guard options.refineWordTimings, let loud = source.loudness, loud.frameDuration > 0 else { return source }
         var out = source
         let fd = loud.frameDuration
         for i in out.words.indices {
