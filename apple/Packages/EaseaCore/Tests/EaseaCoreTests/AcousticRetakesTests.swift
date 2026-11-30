@@ -4,10 +4,13 @@ import XCTest
 final class AcousticRetakesTests: XCTestCase {
     /// Same as tools/benchmark/features.py on the same signal (11 frames × 16 bands).
     func testSpectrumMatchesBenchmarkTool() {
-        let samples: [Float] = (0..<3300).map { i in
+        var samples: [Float] = []
+        for i in 0..<3300 {
             let n = Double(i)
-            return Float(0.3 * sin(2 * .pi * 440 * n / 16000) + 0.1 * sin(2 * .pi * 3000 * n / 16000)
-                + 0.05 * sin(2 * .pi * (200 + n * 0.5) * n / 16000))
+            let a: Double = 0.3 * sin(2 * Double.pi * 440 * n / 16000)
+            let b: Double = 0.1 * sin(2 * Double.pi * 3000 * n / 16000)
+            let c: Double = 0.05 * sin(2 * Double.pi * (200 + n * 0.5) * n / 16000)
+            samples.append(Float(a + b + c))
         }
         let expected: [Int] = [114,141,140,114,87,58,44,36,30,25,132,130,14,12,11,10,86,141,140,125,124,107,69,47,36,28,132,130,13,11,10,10,87,141,140,93,120,127,117,78,47,33,132,130,15,12,11,10,87,141,140,83,76,115,127,121,83,45,132,130,12,10,10,10,87,141,140,83,61,65,111,127,122,81,132,130,21,16,12,11,87,141,140,83,62,51,60,112,127,121,132,130,21,12,10,10,87,141,140,83,61,50,45,61,116,127,132,130,29,17,12,11,87,141,140,83,61,50,43,43,69,122,133,130,43,25,16,12,87,141,140,83,62,51,43,39,44,87,134,133,75,34,21,13,111,141,140,113,109,106,104,103,101,101,132,132,118,102,101,100,111,119,120,114,110,107,105,104,102,100,110,111,105,103,102,101]
         let spectrum = Spectrum.compute(samples: samples)
@@ -34,11 +37,23 @@ final class AcousticRetakesTests: XCTestCase {
         let rate = 16_000.0
         var state: UInt64 = 12345
         func rnd() -> Double { state = (state * 1103515245 + 12345) % (1 << 31); return Double(state) / Double(1 << 31) }
-        let chords = (0..<12).map { (300.0 + 97 * Double($0), 1200.0 + 233 * Double(($0 * 5) % 12)) }
+        var chords: [(Double, Double)] = []
+        for i in 0..<12 {
+            let f1: Double = 300 + 97 * Double(i)
+            let f2: Double = 1200 + 233 * Double((i * 5) % 12)
+            chords.append((f1, f2))
+        }
         func syllable(_ c: Int, _ stretch: Double = 1) -> [Double] {
-            let n = Int(0.15 * stretch * rate), (f1, f2) = chords[c]
-            return (0..<n).map { 0.3 * sin(2 * .pi * f1 * Double($0) / rate) + 0.15 * sin(2 * .pi * f2 * Double($0) / rate) }
-                + Array(repeating: 0, count: Int(0.05 * rate))
+            let n = Int(0.15 * stretch * rate)
+            let (f1, f2) = chords[c]
+            var out: [Double] = []
+            for i in 0..<n {
+                let t = Double(i) / rate
+                let a: Double = 0.3 * sin(2 * Double.pi * f1 * t)
+                let b: Double = 0.15 * sin(2 * Double.pi * f2 * t)
+                out.append(a + b)
+            }
+            return out + [Double](repeating: 0, count: Int(0.05 * rate))
         }
         let lines = (0..<10).map { _ in (0..<6).map { _ in Int(rnd() * 12) } }
         var samples: [Double] = []
@@ -53,12 +68,15 @@ final class AcousticRetakesTests: XCTestCase {
             for c in line { samples += syllable(c) }
             samples += Array(repeating: 0, count: Int(0.4 * rate))
         }
-        let audio = samples.map { Float($0 + 0.001 * (rnd() - 0.5)) }
+        var audio: [Float] = []
+        for x in samples { audio.append(Float(x + 0.001 * (rnd() - 0.5))) }
         var db: [Float] = []
         for i in stride(from: 0, to: audio.count, by: 160) {
             let chunk = audio[i..<min(audio.count, i + 160)]
-            let ms = chunk.reduce(Float(0)) { $0 + $1 * $1 } / Float(chunk.count)
-            db.append(20 * log10(max(ms.squareRoot(), 1e-7)))
+            var sum: Float = 0
+            for x in chunk { sum += x * x }
+            let rms: Float = (sum / Float(chunk.count)).squareRoot()
+            db.append(20 * log10(max(rms, 1e-7)))
         }
         let source = SourceAnalysis(duration: Double(audio.count) / rate, words: [],
                                     loudness: Loudness(frameDuration: 0.01, decibels: db),
