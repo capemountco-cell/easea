@@ -1,0 +1,37 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 19,
+   "last_word": 28,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 46,
+   "last_word": 55,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 117,
+   "last_word": 141,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 164,
+   "last_word": 168,
+   "reason": "false_start"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 98,
+   "text": "flavor."
+  }
+ ],
+ "title": "Brining vs. Marinating Meat",
+ "summary": "Trimmed a repeated line about proteins breaking down, a stumbled 'both of those factors' start, and two extra attempts at your brining benefits line, so the explanation flows in one clean take."
+}

@@ -1,0 +1,40 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 1,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 46,
+   "last_word": 57,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 96,
+   "text": "Micro Center,"
+  },
+  {
+   "source": 0,
+   "word": 106,
+   "text": "Micro Center,"
+  },
+  {
+   "source": 0,
+   "word": 113,
+   "text": "Micro Center"
+  },
+  {
+   "source": 0,
+   "word": 133,
+   "text": "Micro Center"
+  }
+ ],
+ "title": "My PC Building Journey + Micro Center",
+ "summary": "Opened straight on your story and cut the stumbled first try at the 'making PCs for people' line, keeping your personality and the full Micro Center sponsor bit."
+}

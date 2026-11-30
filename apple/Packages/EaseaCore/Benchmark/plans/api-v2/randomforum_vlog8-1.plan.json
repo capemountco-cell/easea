@@ -1,0 +1,25 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 9,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 34,
+   "last_word": 36,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 41,
+   "last_word": 44,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [],
+ "title": "Me and Anki",
+ "summary": "Trimmed the two stumbled openings and kept your final takes of the repeated \"Me and Anki\" and \"That's all they do\" lines, so it plays more smoothly."
+}

@@ -39,7 +39,7 @@ final class CutQueue {
     func recut(_ id: UUID) {
         guard var p = store.project(id), let analyses = p.analyses else { enqueue([id]); return }
         let engine = AutoCutEngine(options: settings.cutOptions)
-        var (edl, report) = p.aiPlan.map { engine.makeCut(sources: analyses, plan: $0) } ?? engine.makeCut(sources: analyses)
+        var (edl, report) = p.aiPlan.map { engine.makeCut(sources: analyses, plan: $0, alsoRules: settings.cutOptions.removeRetakes) } ?? engine.makeCut(sources: analyses)
         report.editor = p.aiPlan == nil ? "On-device" : "Claude"
         p.edl = edl
         p.report = report

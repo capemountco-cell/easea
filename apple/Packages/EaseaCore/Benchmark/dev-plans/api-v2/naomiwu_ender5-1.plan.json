@@ -1,0 +1,105 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 2,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 10,
+   "last_word": 12,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 19,
+   "last_word": 20,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 51,
+   "last_word": 60,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 94,
+   "last_word": 100,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 124,
+   "last_word": 130,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 167,
+   "last_word": 181,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 6,
+   "text": "Ender"
+  },
+  {
+   "source": 0,
+   "word": 7,
+   "text": "5"
+  },
+  {
+   "source": 0,
+   "word": 8,
+   "text": "Plus."
+  },
+  {
+   "source": 0,
+   "word": 16,
+   "text": "Ender"
+  },
+  {
+   "source": 0,
+   "word": 17,
+   "text": "5?"
+  },
+  {
+   "source": 0,
+   "word": 24,
+   "text": "reviewed"
+  },
+  {
+   "source": 0,
+   "word": 29,
+   "text": "Teaching"
+  },
+  {
+   "source": 0,
+   "word": 30,
+   "text": "Tech,"
+  },
+  {
+   "source": 0,
+   "word": 43,
+   "text": "review."
+  },
+  {
+   "source": 0,
+   "word": 77,
+   "text": "ground."
+  },
+  {
+   "source": 0,
+   "word": 88,
+   "text": "it"
+  }
+ ],
+ "title": "The Ender 5 Plus Story: Something Different",
+ "summary": "Started you right on your Ender 5 Plus intro, cut a few false starts, and kept your cleanest take of each line that you repeated."
+}

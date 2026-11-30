@@ -1,0 +1,58 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 5,
+   "last_word": 15,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 83,
+   "last_word": 85,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 97,
+   "last_word": 106,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 123,
+   "last_word": 136,
+   "reason": "off_script"
+  },
+  {
+   "source": 0,
+   "first_word": 137,
+   "last_word": 148,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 47,
+   "text": "birthday."
+  },
+  {
+   "source": 0,
+   "word": 157,
+   "text": "Micro Center"
+  },
+  {
+   "source": 0,
+   "word": 167,
+   "text": "Micro Center,"
+  },
+  {
+   "source": 0,
+   "word": 174,
+   "text": "Micro Center"
+  }
+ ],
+ "title": "Building Pretty PCs (Sponsored by Micro Center)",
+ "summary": "Kept your first clean intro line, dropped the repeated openings and false starts, cut a trailing aside, and kept your strongest take of the Micro Center sponsor line."
+}

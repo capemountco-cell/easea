@@ -72,7 +72,7 @@ struct CutPipeline {
         var report: CutReport
         if let plan {
             analyses = plan.applyingCorrections(to: analyses)
-            (edl, report) = engine.makeCut(sources: analyses, plan: plan)
+            (edl, report) = engine.makeCut(sources: analyses, plan: plan, alsoRules: options.removeRetakes)
             report.editor = "Claude"
         } else {
             (edl, report) = engine.makeCut(sources: analyses)

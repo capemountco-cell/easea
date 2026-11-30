@@ -1,0 +1,67 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 1,
+   "last_word": 4,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 57,
+   "last_word": 64,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 100,
+   "last_word": 110,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 146,
+   "last_word": 152,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 5,
+   "text": "miles you"
+  },
+  {
+   "source": 0,
+   "word": 17,
+   "text": "walls"
+  },
+  {
+   "source": 0,
+   "word": 36,
+   "text": "deregulation."
+  },
+  {
+   "source": 0,
+   "word": 37,
+   "text": "Airlines"
+  },
+  {
+   "source": 0,
+   "word": 114,
+   "text": "Scandinavian"
+  },
+  {
+   "source": 0,
+   "word": 159,
+   "text": "Cathay"
+  },
+  {
+   "source": 0,
+   "word": 160,
+   "text": "Pacific"
+  }
+ ],
+ "title": "How Star Alliance Was Born",
+ "summary": "Kept your cleanest take of each line, trimming the repeated opener, the restarted network cost line, and the stumbles on the airline names."
+}
