@@ -35,20 +35,24 @@ struct EditorResult: Codable {
     var scores: [CaseScore]
     var style: [String: StyleStats]
     var styleMatch: [String: Double]
+    /// The clips each case's edit kept, for diagnosing misses.
+    var edls: [String: EditDecisionList]
 }
 
 func run(editor: String, edit: (String, SourceAnalysis) throws -> EditDecisionList?) throws -> EditorResult? {
     var scores: [CaseScore] = [], style: [String: StyleStats] = [:], match: [String: Double] = [:]
+    var edls: [String: EditDecisionList] = [:]
     for name in names {
         let source = try decoder.decode(SourceAnalysis.self, from: Data(contentsOf: casesURL.appendingPathComponent("\(name).json")))
         let truth = try decoder.decode(BenchmarkTruth.self, from: Data(contentsOf: casesURL.appendingPathComponent("\(name).truth.json")))
         guard let edl = try edit(name, source) else { continue }
+        edls[name] = edl
         scores.append(Scorecard.score(name: name, source: source, truth: truth, edl: edl))
         let stats = StyleStats.measure(source: source, edl: edl)
         style[name] = stats
         if let targets { match[name] = targets.match(stats).score }
     }
-    return scores.isEmpty ? nil : EditorResult(editor: editor, scores: scores, style: style, styleMatch: match)
+    return scores.isEmpty ? nil : EditorResult(editor: editor, scores: scores, style: style, styleMatch: match, edls: edls)
 }
 
 var results: [EditorResult] = []

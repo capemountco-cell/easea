@@ -21,6 +21,8 @@ public struct CutOptions: Codable, Hashable, Sendable {
     public var retakeSimilarity = 0.6
     /// Clips shorter than this are dropped.
     public var minClip: Double = 0.2
+    /// Words longer than this are assumed to have been stretched over silence (see refineTimings).
+    public var maxWordDuration: Double = 1.0
     public var fillerWords: Set<String> = ["um", "umm", "uh", "uhh", "uhm", "erm", "er", "ah", "hmm", "mm"]
 
     public init() {}
@@ -44,8 +46,40 @@ public struct AutoCutEngine: Sendable {
         var tokens: [String] { words.map(\.word.normalized).filter { !$0.isEmpty } }
     }
 
+    /// Recognizers sometimes stretch one word over a pause and a false start before it
+    /// ("really" lasting 2.7 s). Using the audio, shrink an over-long word to the last burst of
+    /// speech inside it, which is where the word actually is.
+    public func refineTimings(_ source: SourceAnalysis) -> SourceAnalysis {
+        guard let loud = source.loudness, loud.frameDuration > 0 else { return source }
+        var out = source
+        let fd = loud.frameDuration
+        for i in out.words.indices {
+            let w = out.words[i]
+            guard w.end - w.start > options.maxWordDuration else { continue }
+            let lo = max(0, Int(w.start / fd)), hi = min(loud.decibels.count, Int(w.end / fd))
+            guard lo < hi else { continue }
+            // Walk back from the end: the last loud run is the word; stop at a real pause.
+            var j = hi - 1
+            while j > lo, loud.decibels[j] < options.silenceThreshold { j -= 1 }
+            var quiet = 0, k = j
+            while k > lo {
+                if loud.decibels[k] < options.silenceThreshold {
+                    quiet += 1
+                    if Double(quiet) * fd >= 0.2 { break }
+                } else { quiet = 0 }
+                k -= 1
+            }
+            let newStart = Double(k + quiet) * fd
+            if newStart > w.start + 0.15, w.end - newStart >= 0.08 {
+                out.words[i].start = newStart
+            }
+        }
+        return out
+    }
+
     /// On-device editing with rules: retakes, restarts, fillers and pauses.
-    public func makeCut(sources: [SourceAnalysis]) -> (EditDecisionList, CutReport) {
+    public func makeCut(sources input: [SourceAnalysis]) -> (EditDecisionList, CutReport) {
+        let sources = input.map(refineTimings)
         var retakes = 0
         var fillers = 0
 
@@ -76,7 +110,8 @@ public struct AutoCutEngine: Sendable {
 
     /// Applies an edit decided elsewhere (the Claude editor): `plan` names the words to drop;
     /// this engine turns the remaining words into tight clips.
-    public func makeCut(sources: [SourceAnalysis], plan: CutPlan) -> (EditDecisionList, CutReport) {
+    public func makeCut(sources input: [SourceAnalysis], plan: CutPlan) -> (EditDecisionList, CutReport) {
+        let sources = input.map(refineTimings)
         var removed = Set<WordRef>()
         var retakes = 0, fillers = 0, rambling = 0
         for cut in plan.cuts where sources.indices.contains(cut.source) {

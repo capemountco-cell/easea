@@ -6,7 +6,7 @@ pacing, pauses, the hook and cut rhythm; for each folder it writes target ranges
 (25th to 75th percentile) that the benchmark grades Easea's edits against.
 
 Usage:
-  python style_stats.py <references dir> <targets out dir> [--min-wpm 100]
+  python style_stats.py <references dir> <targets out dir> [--min-wpm 100] [--max-seconds 180]
 
 Videos with fewer words per minute than --min-wpm (music-only ads, b-roll) are measured
 but left out of the targets, since they say nothing about speech pacing.
@@ -25,15 +25,20 @@ RATE = 16_000
 FILLERS = {"um", "uh", "umm", "uhh", "uhm", "hmm", "er", "ah", "erm"}
 
 
+MAX_SECONDS = None  # set by --max-seconds: measure only the opening of long videos
+
+
 def audio_samples(path):
-    raw = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(path), "-vn", "-ac", "1",
+    limit = ["-t", str(MAX_SECONDS)] if MAX_SECONDS else []
+    raw = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", *limit, "-i", str(path), "-vn", "-ac", "1",
                           "-ar", str(RATE), "-f", "s16le", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
 
 
 def visual_cuts(path, threshold=0.25):
     """Times of hard visual changes (cuts, jump cuts, punch-ins), from ffmpeg scene detection."""
-    out = subprocess.run(["ffmpeg", "-nostdin", "-i", str(path), "-an", "-vf",
+    limit = ["-t", str(MAX_SECONDS)] if MAX_SECONDS else []
+    out = subprocess.run(["ffmpeg", "-nostdin", *limit, "-i", str(path), "-an", "-vf",
                           f"select='gt(scene,{threshold})',showinfo", "-f", "null", "-"],
                          capture_output=True, text=True).stderr
     return [float(m) for m in re.findall(r"pts_time:([0-9.]+)", out)]
@@ -76,6 +81,9 @@ def targets(rows):
 def main():
     refs, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
     min_wpm = float(sys.argv[sys.argv.index("--min-wpm") + 1]) if "--min-wpm" in sys.argv else 100.0
+    global MAX_SECONDS
+    if "--max-seconds" in sys.argv:
+        MAX_SECONDS = float(sys.argv[sys.argv.index("--max-seconds") + 1])
     out.mkdir(parents=True, exist_ok=True)
     from faster_whisper import WhisperModel
     model = WhisperModel("base.en", device="cpu", compute_type="int8")
