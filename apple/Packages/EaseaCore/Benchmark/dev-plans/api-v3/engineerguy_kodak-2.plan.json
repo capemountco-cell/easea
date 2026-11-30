@@ -1,0 +1,47 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 19,
+   "last_word": 34,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 97,
+   "last_word": 102,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 119,
+   "last_word": 126,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 165,
+   "last_word": 169,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 4,
+   "text": "convenient"
+  },
+  {
+   "source": 0,
+   "word": 171,
+   "text": "a"
+  },
+  {
+   "source": 0,
+   "word": 172,
+   "text": "man"
+  }
+ ],
+ "title": "How Eastman Named Kodak",
+ "summary": "Kept your cleanest take of each line and trimmed the repeated starts about naming the camera, the Brownie's first year, the Dalai Lama story and the 'man of action' line."
+}

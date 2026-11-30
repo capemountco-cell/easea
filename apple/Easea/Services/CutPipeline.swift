@@ -39,14 +39,20 @@ struct CutPipeline {
                 try await AudioAnalyzer.extractAudio(from: url, to: audioURL)
                 progress(base + share * 0.1, label)
 
-                let loudness = try await AudioAnalyzer.loudness(of: audioURL)
+                let (loudness, spectrum) = try await AudioAnalyzer.analyze(audioURL)
                 progress(base + share * 0.2, label)
 
                 let words = try await Transcriber().transcribe(audioURL: audioURL, duration: durations[i]) { p in
                     progress(base + share * (0.2 + 0.8 * p), label)
                 }
-                analyses.append(SourceAnalysis(duration: durations[i], words: words, loudness: loudness))
+                analyses.append(SourceAnalysis(duration: durations[i], words: words, loudness: loudness, spectrum: spectrum))
             }
+        }
+
+        // Listen for lines said twice once, here off the main thread; re-edits reuse the result.
+        for i in analyses.indices where analyses[i].heardRetakes == nil && analyses[i].spectrum != nil {
+            try Task.checkCancellation()
+            analyses[i].heardRetakes = AcousticRetakes.detect(analyses[i])
         }
 
         let engine = AutoCutEngine(options: options)

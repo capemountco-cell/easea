@@ -1,0 +1,25 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 19,
+   "last_word": 28,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 111,
+   "last_word": 134,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 156,
+   "last_word": 161,
+   "reason": "false_start"
+  }
+ ],
+ "corrections": [],
+ "title": "Brining vs. Marinating: When to Brine",
+ "summary": "Kept your cleanest takes on the brining benefits and protein lines, and trimmed a repeated phrase and two false starts."
+}

@@ -1,0 +1,37 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 6,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 28,
+   "last_word": 38,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 85,
+   "last_word": 94,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 112,
+   "last_word": 112,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 149,
+   "last_word": 151,
+   "reason": "false_start"
+  }
+ ],
+ "corrections": [],
+ "title": "When Should You Brine Your Meat?",
+ "summary": "Trimmed an abandoned opening, two repeated lines, a doubled word, and an unfinished sentence at the end so your brining tips flow as one smooth take."
+}

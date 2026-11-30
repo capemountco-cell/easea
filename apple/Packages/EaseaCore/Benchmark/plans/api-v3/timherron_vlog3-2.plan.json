@@ -1,0 +1,73 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 0,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 9,
+   "last_word": 17,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 35,
+   "last_word": 35,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 46,
+   "last_word": 59,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 119,
+   "last_word": 122,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 138,
+   "last_word": 138,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 148,
+   "last_word": 150,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 164,
+   "last_word": 168,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 176,
+   "last_word": 179,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 181,
+   "last_word": 181,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 185,
+   "last_word": 191,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [],
+ "title": "Quick Update: Life, Accents & Stuff",
+ "summary": "Tightened your intro, removed a few false starts and repeated lines, and cleared out the ums while keeping all your jokes and asides."
+}

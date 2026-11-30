@@ -1,0 +1,75 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 1,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 10,
+   "last_word": 11,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 18,
+   "last_word": 19,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 60,
+   "last_word": 60,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 77,
+   "last_word": 82,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 106,
+   "last_word": 112,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 152,
+   "last_word": 166,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 23,
+   "text": "reviewed"
+  },
+  {
+   "source": 0,
+   "word": 28,
+   "text": "Teaching"
+  },
+  {
+   "source": 0,
+   "word": 29,
+   "text": "Tech,"
+  },
+  {
+   "source": 0,
+   "word": 71,
+   "text": "it"
+  },
+  {
+   "source": 0,
+   "word": 123,
+   "text": "drone"
+  }
+ ],
+ "title": "The Ender 5 Plus Story",
+ "summary": "Cut several false starts, a stumbling repeat about Sam, and a trailing word so your story flows in one smooth take."
+}

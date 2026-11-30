@@ -1,0 +1,37 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 1,
+   "last_word": 1,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 18,
+   "last_word": 19,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 38,
+   "last_word": 46,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 72,
+   "last_word": 73,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 107,
+   "last_word": 111,
+   "reason": "off_script"
+  }
+ ],
+ "corrections": [],
+ "title": "My Free Tape Collection & Minecraft Plans",
+ "summary": "Removed a couple of filler words, a false start and a stumble, kept your stronger Minecraft-in-English line, and ended on a clean sentence instead of trailing off."
+}

@@ -1,0 +1,55 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 64,
+   "last_word": 64,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 73,
+   "last_word": 82,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 148,
+   "last_word": 148,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 162,
+   "last_word": 167,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 184,
+   "last_word": 189,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 212,
+   "last_word": 212,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 217,
+   "last_word": 217,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 233,
+   "last_word": 233,
+   "reason": "stumble"
+  }
+ ],
+ "corrections": [],
+ "title": "Griddle Bacon with a Pro Tip",
+ "summary": "Kept your hype intro and griddle tips, and trimmed a couple of repeated lines, a doubled phrase, and a few filler words."
+}

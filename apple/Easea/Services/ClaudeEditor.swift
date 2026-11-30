@@ -70,7 +70,7 @@ struct ClaudeEditor {
         let body = RequestBody(
             sources: sources.map { src in
                 .init(duration: src.duration, words: src.words.map {
-                    .init(t: $0.text, s: ($0.start * 1000).rounded() / 1000, e: ($0.end * 1000).rounded() / 1000)
+                    .init(t: String($0.text.prefix(64)), s: ($0.start * 1000).rounded() / 1000, e: ($0.end * 1000).rounded() / 1000)
                 })
             },
             pace: pace.rawValue,

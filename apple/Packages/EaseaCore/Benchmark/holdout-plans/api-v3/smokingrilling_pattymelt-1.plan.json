@@ -1,0 +1,43 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 42,
+   "last_word": 49,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 68,
+   "last_word": 84,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 104,
+   "last_word": 113,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 143,
+   "last_word": 144,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 189,
+   "last_word": 196,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 145,
+   "text": "Still"
+  }
+ ],
+ "title": "Grilling Diced Veggies and Bacon",
+ "summary": "Kept your best take of each griddle step and trimmed the repeated lines and a couple of stumbles so the cook flows smoothly."
+}

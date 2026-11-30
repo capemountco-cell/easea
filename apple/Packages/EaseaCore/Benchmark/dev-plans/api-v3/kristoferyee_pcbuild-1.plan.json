@@ -1,0 +1,37 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 11,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 83,
+   "last_word": 86,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 98,
+   "last_word": 109,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 127,
+   "last_word": 133,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 151,
+   "last_word": 153,
+   "reason": "false_start"
+  }
+ ],
+ "corrections": [],
+ "title": "Building PCs and a Micro Center Shoutout",
+ "summary": "Kept your cleanest opening line, trimmed a few false starts and repeated takes, and tightened the lead-in to your Micro Center sponsor segment."
+}

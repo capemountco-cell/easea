@@ -1,0 +1,91 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 4,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 11,
+   "last_word": 17,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 35,
+   "last_word": 39,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 41,
+   "last_word": 41,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 54,
+   "last_word": 62,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 68,
+   "last_word": 71,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 72,
+   "last_word": 77,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 82,
+   "last_word": 83,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 98,
+   "last_word": 112,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 135,
+   "last_word": 136,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 142,
+   "last_word": 144,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 146,
+   "last_word": 146,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 149,
+   "last_word": 149,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 154,
+   "last_word": 156,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [],
+ "title": "Back to the Point: Why We Chose North Central",
+ "summary": "Kept your strongest opening line, tidied up the repeated starts and stumbles, and cleared out the ums and ers so your vlog flows naturally."
+}

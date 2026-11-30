@@ -7,6 +7,7 @@
 //   ANTHROPIC_API_KEY=... bun tools/benchmark/run-claude.ts <cases dir> <plans out dir>
 //   bun tools/benchmark/run-claude.ts <cases dir> <plans out dir> --endpoint https://your-app.lovable.app
 //   bun tools/benchmark/run-claude.ts <cases dir> <plans out dir> --dry-run    (prints one prompt, no API call)
+//   ... --only case-1,case-2                                                 (just these cases)
 import Anthropic from "@anthropic-ai/sdk";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -30,16 +31,20 @@ if (!casesDir || !plansDir) {
 const endpointIndex = flags.indexOf("--endpoint");
 const endpoint = endpointIndex >= 0 ? flags[endpointIndex + 1] : undefined;
 const dryRun = flags.includes("--dry-run");
+// --only a,b: just these cases (e.g. to retry failures without paying for the rest again).
+const onlyIndex = flags.indexOf("--only");
+const only = onlyIndex >= 0 ? new Set(flags[onlyIndex + 1].split(",")) : undefined;
 
 const names = readdirSync(casesDir)
   .filter((f) => f.endsWith(".json") && !f.endsWith(".truth.json"))
   .map((f) => f.replace(/\.json$/, ""))
+  .filter((n) => !only || only.has(n))
   .sort();
 
 function toRequest(c: CaseFile): PlanRequest {
   return {
     sources: [
-      { duration: c.duration, words: c.words.map((w) => ({ t: w.text, s: w.start, e: w.end })) },
+      { duration: c.duration, words: c.words.map((w) => ({ t: w.text.slice(0, 64), s: w.start, e: w.end })) },
     ],
     pace: "natural",
     removeFillers: true,

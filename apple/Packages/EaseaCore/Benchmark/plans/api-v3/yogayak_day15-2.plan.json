@@ -1,0 +1,31 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 10,
+   "last_word": 19,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 105,
+   "last_word": 105,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 111,
+   "last_word": 111,
+   "reason": "filler"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 91,
+   "text": "I"
+  }
+ ],
+ "title": "Water Fasting at a Birthday Party",
+ "summary": "Kept your cleaner take of the garlic line and trimmed a couple of ums so your story flows straight through."
+}

@@ -1,0 +1,57 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 19,
+   "last_word": 34,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 62,
+   "last_word": 71,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 90,
+   "last_word": 95,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 155,
+   "last_word": 166,
+   "reason": "false_start"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 17,
+   "text": "mating"
+  },
+  {
+   "source": 0,
+   "word": 40,
+   "text": "mating"
+  },
+  {
+   "source": 0,
+   "word": 61,
+   "text": "both."
+  },
+  {
+   "source": 0,
+   "word": 109,
+   "text": "Zocor,"
+  },
+  {
+   "source": 0,
+   "word": 152,
+   "text": "and"
+  }
+ ],
+ "title": "Amla vs. a Cholesterol Drug",
+ "summary": "Kept your cleanest takes of the mating chamber joke and the study intro, cut a couple of false starts, and dropped the unfinished line at the end."
+}

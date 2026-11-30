@@ -1,0 +1,49 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 15,
+   "last_word": 22,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 36,
+   "last_word": 40,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 53,
+   "last_word": 54,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 60,
+   "last_word": 61,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 85,
+   "last_word": 85,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 90,
+   "last_word": 96,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 97,
+   "text": "Mega Bloks"
+  }
+ ],
+ "title": "A Quick Update (and Some Sad News)",
+ "summary": "Tidied up your update by removing a few repeated lines, false starts and ums, so it flows straight from your hello to your Mega Bloks video mention."
+}

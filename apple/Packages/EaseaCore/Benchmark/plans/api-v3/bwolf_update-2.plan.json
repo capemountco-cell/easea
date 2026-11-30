@@ -1,0 +1,49 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 5,
+   "last_word": 5,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 15,
+   "last_word": 15,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 47,
+   "last_word": 63,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 97,
+   "last_word": 98,
+   "reason": "stumble"
+  },
+  {
+   "source": 0,
+   "first_word": 105,
+   "last_word": 120,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 138,
+   "last_word": 140,
+   "reason": "filler"
+  },
+  {
+   "source": 0,
+   "first_word": 148,
+   "last_word": 148,
+   "reason": "filler"
+  }
+ ],
+ "corrections": [],
+ "title": "Losing My Aunt and Catching COVID",
+ "summary": "Kept your full update in your own words, keeping your clean take of the coroner line and the line about getting her to eat, and trimming a few stumbles and ums so it flows smoothly."
+}

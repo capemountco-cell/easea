@@ -1,0 +1,56 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 5,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 60,
+   "last_word": 71,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 155,
+   "last_word": 159,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 85,
+   "text": "150"
+  },
+  {
+   "source": 0,
+   "word": 99,
+   "text": "for example,"
+  },
+  {
+   "source": 0,
+   "word": 147,
+   "text": "a"
+  },
+  {
+   "source": 0,
+   "word": 148,
+   "text": "man"
+  },
+  {
+   "source": 0,
+   "word": 204,
+   "text": "why"
+  },
+  {
+   "source": 0,
+   "word": 205,
+   "text": "wait?\""
+  }
+ ],
+ "title": "How Kodak Got Its Name",
+ "summary": "Kept your cleanest intro, the smooth take of the Brownie price line, and the full \"tidied up his will\" sentence, trimming the earlier attempts."
+}

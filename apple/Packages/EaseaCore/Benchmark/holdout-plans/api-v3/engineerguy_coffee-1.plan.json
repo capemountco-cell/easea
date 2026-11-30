@@ -1,0 +1,49 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 6,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 29,
+   "last_word": 30,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 54,
+   "last_word": 60,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 83,
+   "last_word": 89,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 107,
+   "last_word": 112,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 186,
+   "last_word": 198,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 215,
+   "last_word": 220,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [],
+ "title": "Why I Ditched the Percolator",
+ "summary": "Kept your cleanest take of each line and trimmed the repeated starts, so your coffee story flows from the first sip to the percolator history."
+}

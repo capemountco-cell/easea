@@ -1,0 +1,51 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 64,
+   "last_word": 69,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 101,
+   "last_word": 104,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 131,
+   "last_word": 140,
+   "reason": "false_start"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 45,
+   "text": "both."
+  },
+  {
+   "source": 0,
+   "word": 70,
+   "text": "But"
+  },
+  {
+   "source": 0,
+   "word": 73,
+   "text": "simvastatin,"
+  },
+  {
+   "source": 0,
+   "word": 82,
+   "text": "Zocor,"
+  },
+  {
+   "source": 0,
+   "word": 128,
+   "text": "and"
+  }
+ ],
+ "title": "Amla vs. a Cholesterol Drug",
+ "summary": "Trimmed three false starts and an unfinished line at the end so the study comparison plays straight through."
+}

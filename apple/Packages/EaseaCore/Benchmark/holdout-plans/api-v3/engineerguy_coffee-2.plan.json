@@ -1,0 +1,42 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 4,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 17,
+   "last_word": 19,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 45,
+   "last_word": 51,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 140,
+   "last_word": 143,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 195,
+   "text": "Bunn"
+  },
+  {
+   "source": 0,
+   "word": 213,
+   "text": "pots"
+  }
+ ],
+ "title": "A Quick History of Drip Coffee",
+ "summary": "Trimmed four restarted lines so your coffee history story flows in one smooth take, with every fact kept."
+}

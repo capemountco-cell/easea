@@ -1,0 +1,58 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 0,
+   "last_word": 5,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 38,
+   "last_word": 42,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 63,
+   "last_word": 70,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 106,
+   "last_word": 117,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 154,
+   "last_word": 160,
+   "reason": "retake"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 7,
+   "text": "miles you"
+  },
+  {
+   "source": 0,
+   "word": 37,
+   "text": "deregulation,"
+  },
+  {
+   "source": 0,
+   "word": 152,
+   "text": "as"
+  },
+  {
+   "source": 0,
+   "word": 174,
+   "text": "world"
+  }
+ ],
+ "title": "How Airline Alliances Were Born",
+ "summary": "Kept your cleanest take of each line, dropped the opening false start, and trimmed the repeated tries at the airline lists so the story flows straight through."
+}
