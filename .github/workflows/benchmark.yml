@@ -44,6 +44,19 @@ jobs:
             --targets Benchmark/targets/ugc-speech.json,Benchmark/targets/long-form.json \
             --summary "$GITHUB_STEP_SUMMARY" --json holdout-results.json
 
+      - name: Run benchmark on dev cases
+        working-directory: apple/Packages/EaseaCore
+        run: |
+          # The set used to diagnose misses while improving the editor.
+          [ -d Benchmark/dev ] || exit 0
+          PLANS=""
+          SETS=$(ls -d Benchmark/dev-plans/*/ 2>/dev/null | sed 's:/$::' | paste -sd, -)
+          if [ -n "$SETS" ]; then PLANS="--plans $SETS"; fi
+          echo "# Dev set" >> "$GITHUB_STEP_SUMMARY"
+          swift run -c release easea-bench Benchmark/dev $PLANS \
+            --targets Benchmark/targets/ugc-speech.json,Benchmark/targets/long-form.json \
+            --summary "$GITHUB_STEP_SUMMARY" --json dev-results.json
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -51,4 +64,5 @@ jobs:
           path: |
             apple/Packages/EaseaCore/benchmark-results.json
             apple/Packages/EaseaCore/holdout-results.json
+            apple/Packages/EaseaCore/dev-results.json
           if-no-files-found: ignore

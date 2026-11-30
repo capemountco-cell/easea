@@ -1,0 +1,61 @@
+{
+ "cuts": [
+  {
+   "source": 0,
+   "first_word": 84,
+   "last_word": 86,
+   "reason": "retake"
+  },
+  {
+   "source": 0,
+   "first_word": 104,
+   "last_word": 107,
+   "reason": "false_start"
+  },
+  {
+   "source": 0,
+   "first_word": 134,
+   "last_word": 147,
+   "reason": "false_start"
+  }
+ ],
+ "corrections": [
+  {
+   "source": 0,
+   "word": 16,
+   "text": "mating"
+  },
+  {
+   "source": 0,
+   "word": 24,
+   "text": "mating"
+  },
+  {
+   "source": 0,
+   "word": 45,
+   "text": "both."
+  },
+  {
+   "source": 0,
+   "word": 69,
+   "text": "placebo."
+  },
+  {
+   "source": 0,
+   "word": 73,
+   "text": "simvastatin,"
+  },
+  {
+   "source": 0,
+   "word": 82,
+   "text": "Zocor,"
+  },
+  {
+   "source": 0,
+   "word": 103,
+   "text": "amla."
+  }
+ ],
+ "title": "Amla vs. a Cholesterol Drug",
+ "summary": "Smoothed out a repeated line about the drug, removed a couple of false starts, and ended cleanly on the cholesterol results instead of the unfinished restarts."
+}

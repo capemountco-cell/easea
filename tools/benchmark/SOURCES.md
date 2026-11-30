@@ -72,3 +72,15 @@ score is the unbiased one.
 | engineerguy_coffee | [Coffee makers: How baseball put them in our homes](https://archive.org/details/youtube-XRCu8v9V8EY) | engineerguy |
 | smokingrilling_pattymelt | [The Most Epic Patty Melt You'll Ever Taste](https://archive.org/details/youtube-_hqCFec-iSg) | Smokin' & Grillin with AB |
 | milesahead_alliances | [I Tested All 3 Airline Alliances. Only One Is Worth It](https://archive.org/details/youtube-6qu5hUosBAY) | MilesAhead |
+
+## Dev cases
+
+`apple/Packages/EaseaCore/Benchmark/dev/` is the set used to diagnose misses while improving the editor
+(the held-out set stays uninspected). Built the same way from these CC BY 3.0 videos:
+
+| Case prefix | Video | Creator |
+|---|---|---|
+| naomiwu_ender5 | [Creality Ender-5 Plus 3D Printer: Unboxing and Review](https://archive.org/details/youtube-coIgR2u9XrQ) | Naomi 'SexyCyborg' Wu |
+| kristoferyee_pcbuild | [I Built LilyPichu a PC](https://archive.org/details/youtube-VE4Ruz_JEf0) | KristoferYee |
+| engineerguy_kodak | [Kodak: How George Eastman revolutionized photography](https://archive.org/details/youtube-cv2tOE4ioCI) | engineerguy |
+| nutritionfacts_amla | [Amla vs. Drugs for Cholesterol, Inflammation, and Blood-Thinning](https://archive.org/details/youtube-_QfhK6R14C4) | NutritionFacts.org |
