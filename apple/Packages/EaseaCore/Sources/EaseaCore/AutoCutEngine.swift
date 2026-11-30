@@ -50,6 +50,12 @@ public struct AutoCutEngine: Sendable {
 
     /// On-device editing with rules: retakes, restarts, fillers and pauses.
     public func makeCut(sources: [SourceAnalysis]) -> (EditDecisionList, CutReport) {
+        let (kept, retakes, fillers) = ruleKept(sources)
+        return assemble(sources: sources, kept: kept, retakes: retakes, fillers: fillers, rambling: nil)
+    }
+
+    /// The words the rules keep in each source, plus counts of retakes and fillers removed.
+    func ruleKept(_ sources: [SourceAnalysis]) -> ([[Word]], Int, Int) {
         var retakes = 0
         var fillers = 0
 
@@ -75,13 +81,24 @@ public struct AutoCutEngine: Sendable {
 
         var kept = Array(repeating: [Word](), count: sources.count)
         for w in phrases.flatMap(\.words) { kept[w.source].append(w.word) }
-        return assemble(sources: sources, kept: kept, retakes: retakes, fillers: fillers, rambling: nil)
+        return (kept, retakes, fillers)
     }
 
     /// Applies an edit decided elsewhere (the Claude editor): `plan` names the words to drop;
     /// this engine turns the remaining words into tight clips.
-    public func makeCut(sources: [SourceAnalysis], plan: CutPlan) -> (EditDecisionList, CutReport) {
+    /// `alsoRules`: also remove what the on-device rules flag (retakes, restarts, fillers). The two
+    /// editors miss different retakes, so together they catch more.
+    public func makeCut(sources: [SourceAnalysis], plan: CutPlan, alsoRules: Bool = false) -> (EditDecisionList, CutReport) {
         var removed = Set<WordRef>()
+        if alsoRules {
+            let (ruleWords, _, _) = ruleKept(sources)
+            for (s, source) in sources.enumerated() {
+                let keptStarts = Set(ruleWords[s].map(\.start))
+                for (i, w) in source.words.enumerated() where !keptStarts.contains(w.start) {
+                    removed.insert(WordRef(source: s, index: i))
+                }
+            }
+        }
         var retakes = 0, fillers = 0, rambling = 0
         for cut in plan.cuts where sources.indices.contains(cut.source) {
             let words = sources[cut.source].words

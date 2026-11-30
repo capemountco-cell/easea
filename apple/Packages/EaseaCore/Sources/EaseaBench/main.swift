@@ -73,6 +73,14 @@ for plansURL in plansURLs {
         let corrected = plan.applyingCorrections(to: [source])
         return AutoCutEngine().makeCut(sources: corrected, plan: plan).0
     }) { results.append(r) }
+    // Hybrid: Claude's plan plus the on-device rules' retake/filler detection.
+    if let r = try run(editor: "Claude + rules (\(plansURL.lastPathComponent))", edit: { name, source in
+        let url = plansURL.appendingPathComponent("\(name).plan.json")
+        guard fm.fileExists(atPath: url.path) else { return nil }
+        let plan = try snake.decode(CutPlan.self, from: Data(contentsOf: url))
+        let corrected = plan.applyingCorrections(to: [source])
+        return AutoCutEngine().makeCut(sources: corrected, plan: plan, alsoRules: true).0
+    }) { results.append(r) }
 }
 
 func f1(_ x: Double) -> String { String(format: "%.1f", x) }

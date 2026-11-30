@@ -195,6 +195,14 @@ final class AutoCutEngineTests: XCTestCase {
         XCTAssertLessThan(edl.duration, w[2].end - w[0].start - 0.5)
     }
 
+    func testHybridAddsRuleRetakesToPlan() {
+        // Claude missed the retake; the rules catch it when combined.
+        let w = words("hey guys today I | hey guys today I want to show you this")
+        let source = SourceAnalysis(duration: 8, words: w)
+        let (edl, _) = AutoCutEngine().makeCut(sources: [source], plan: CutPlan(cuts: []), alsoRules: true)
+        XCTAssertEqual(keptText(edl, [source]), "hey guys today I want to show you this")
+    }
+
     func testAppliesClaudePlan() {
         // Claude decided: drop the first take (words 0-3) and the filler "um" (word 8).
         let w = words("hey guys today I | hey guys today I um want this")
