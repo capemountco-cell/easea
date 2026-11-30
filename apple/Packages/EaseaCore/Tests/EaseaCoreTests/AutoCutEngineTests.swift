@@ -169,6 +169,32 @@ final class AutoCutEngineTests: XCTestCase {
         XCTAssertEqual(keptText(edl, [source]), "G rockin around town doing stuff")
     }
 
+    func testRetakeCutNeverRemovesUnrepeatedWords() {
+        // The editor marked 0-9 as a retake, but words 5-9 are never said again: they're content.
+        let w = words("I went to the store and bought fresh bread | I went to the store yesterday")
+        let source = SourceAnalysis(duration: 9, words: w)
+        let plan = CutPlan(cuts: [CutPlan.Cut(source: 0, firstWord: 0, lastWord: 8, reason: "retake")])
+        let (edl, _) = AutoCutEngine().makeCut(sources: [source], plan: plan)
+        XCTAssertEqual(keptText(edl, [source]), "and bought fresh bread I went to the store yesterday")
+    }
+
+    func testTrimsSilenceHiddenInsideWordTimings() {
+        // The recognizer stretched "about" over a 1 s pause before it.
+        var w = words("plus about this")
+        w[1].start = w[0].end
+        w[1].end = w[0].end + 1.3
+        w[2].start = w[1].end + 0.1; w[2].end = w[2].start + 0.3
+        var db = [Float](repeating: -60, count: 400)
+        for (i, word) in w.enumerated() {
+            let voicedStart = i == 1 ? word.end - 0.3 : word.start
+            for f in Int(voicedStart * 100)..<Int(word.end * 100) { db[f] = -10 }
+        }
+        let source = SourceAnalysis(duration: 4, words: w, loudness: Loudness(frameDuration: 0.01, decibels: db))
+        let (edl, _) = AutoCutEngine().makeCut(sources: [source], plan: CutPlan(cuts: []))
+        // Most of the hidden 1 s pause is gone.
+        XCTAssertLessThan(edl.duration, w[2].end - w[0].start - 0.5)
+    }
+
     func testAppliesClaudePlan() {
         // Claude decided: drop the first take (words 0-3) and the filler "um" (word 8).
         let w = words("hey guys today I | hey guys today I um want this")

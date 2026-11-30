@@ -21,6 +21,8 @@ public struct CutOptions: Codable, Hashable, Sendable {
     public var retakeSimilarity = 0.6
     /// Clips shorter than this are dropped.
     public var minClip: Double = 0.2
+    /// Silence at a word's edge at least this long is trimmed (see speechRanges).
+    public var silentEdge: Double = 0.25
     /// Lead-in before the very first word of the video.
     public var hookLeadIn: Double = 0.03
     public var fillerWords: Set<String> = ["um", "umm", "uh", "uhh", "uhm", "erm", "er", "ah", "hmm", "mm"]
@@ -82,9 +84,14 @@ public struct AutoCutEngine: Sendable {
         var removed = Set<WordRef>()
         var retakes = 0, fillers = 0, rambling = 0
         for cut in plan.cuts where sources.indices.contains(cut.source) {
-            let count = sources[cut.source].words.count
-            let lo = max(0, min(cut.firstWord, cut.lastWord)), hi = min(count - 1, max(cut.firstWord, cut.lastWord))
+            let words = sources[cut.source].words
+            let count = words.count
+            var lo = max(0, min(cut.firstWord, cut.lastWord)), hi = min(count - 1, max(cut.firstWord, cut.lastWord))
             guard lo <= hi else { continue }
+            if ["retake", "false_start", "stumble"].contains(cut.reason) {
+                (lo, hi) = Self.trimToRepeated(lo: lo, hi: hi, words: words, fillers: options.fillerWords)
+                guard lo <= hi else { continue }
+            }
             for i in lo...hi { removed.insert(WordRef(source: cut.source, index: i)) }
             switch cut.reason {
             case "filler": fillers += 1
@@ -101,6 +108,23 @@ public struct AutoCutEngine: Sendable {
         var (edl, report) = assemble(sources: sources, kept: kept, retakes: retakes, fillers: fillers, rambling: rambling)
         report.summary = plan.summary.isEmpty ? nil : plan.summary
         return (edl, report)
+    }
+
+    /// A retake is an earlier try of something said again, so words at the edges of a retake cut that
+    /// are never said again are real content: keep them. Only the edges are trimmed, so a take that
+    /// was re-worded in the middle is still removed.
+    static func trimToRepeated(lo: Int, hi: Int, words: [Word], fillers: Set<String>) -> (Int, Int) {
+        let ahead = words[min(words.count, hi + 1)..<min(words.count, hi + 1 + 60)].map(\.normalized)
+        func repeated(_ i: Int) -> Bool {
+            let t = words[i].normalized
+            // Fragments ("f…"), fillers and tiny words don't count as content.
+            if t.count <= 2 || fillers.contains(t) { return true }
+            return ahead.contains { same(t, $0) }
+        }
+        var lo = lo, hi = hi
+        while hi >= lo, !repeated(hi) { hi -= 1 }
+        while lo <= hi, !repeated(lo) { lo += 1 }
+        return (lo, hi)
     }
 
     /// Builds clips around the kept words of each source.
@@ -300,7 +324,16 @@ public struct AutoCutEngine: Sendable {
         var ranges: [ClosedRange<Double>] = []
         var lastWordEnd = -Double.infinity
         let threshold = options.silenceThreshold
-        for w in words {
+        let voicedLevel = source.loudness.map(Self.voicedLevel)
+        for original in words {
+            // Recognizers often stretch a word over the pause next to it ("plus…" running into the
+            // silence before "about"). Trim silence at the word's edges only: the middle is never
+            // touched, so voiced sound can't be cut.
+            var w = original
+            if let loud = source.loudness, let level = voicedLevel, let (vs, ve) = Self.voicedEdges(of: w, in: loud, level: level) {
+                if vs - w.start >= options.silentEdge { w.start = vs }
+                if w.end - ve >= options.silentEdge { w.end = ve }
+            }
             var start = w.start - options.padding
             var end = w.end + options.padding
             // Recognizers often stretch word boundaries into silence; tighten padding with audio.
@@ -324,6 +357,23 @@ public struct AutoCutEngine: Sendable {
             lastWordEnd = w.end
         }
         return ranges
+    }
+
+    /// Level that counts as voiced for this recording: well above its background noise.
+    static func voicedLevel(_ loud: Loudness) -> Float {
+        guard !loud.decibels.isEmpty else { return -38 }
+        let floor = loud.decibels.sorted()[loud.decibels.count / 10]
+        return max(floor + 12, -50)
+    }
+
+    /// First and last voiced moment inside a word's timing, if any.
+    static func voicedEdges(of w: Word, in loud: Loudness, level: Float) -> (Double, Double)? {
+        let fd = loud.frameDuration
+        guard fd > 0 else { return nil }
+        let lo = max(0, Int(w.start / fd)), hi = min(loud.decibels.count, Int((w.end / fd).rounded(.up)))
+        guard lo < hi, let first = (lo..<hi).first(where: { loud.decibels[$0] >= level }),
+              let last = (lo..<hi).last(where: { loud.decibels[$0] >= level }) else { return nil }
+        return (Double(first) * fd, Double(last + 1) * fd)
     }
 
     func loudRanges(_ loudness: Loudness, duration: Double) -> [ClosedRange<Double>] {
