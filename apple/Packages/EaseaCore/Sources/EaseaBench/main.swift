@@ -27,7 +27,11 @@ let names = (try fm.contentsOfDirectory(atPath: casesPath))
 let decoder = JSONDecoder()
 let snake = JSONDecoder()
 snake.keyDecodingStrategy = .convertFromSnakeCase
-let targets: StyleTargets? = try option("--targets").map { try decoder.decode(StyleTargets.self, from: Data(contentsOf: URL(fileURLWithPath: $0))) }
+// --targets a.json,b.json: style is graded against the first; the others are shown for comparison.
+let allTargets: [StyleTargets] = try (option("--targets") ?? "").split(separator: ",").map {
+    try decoder.decode(StyleTargets.self, from: Data(contentsOf: URL(fileURLWithPath: String($0))))
+}
+let targets = allTargets.first
 let plansURL = option("--plans").map { URL(fileURLWithPath: $0) }
 
 struct EditorResult: Codable {
@@ -80,9 +84,11 @@ for r in results {
     md += Scorecard.markdown(r.scores, title: "Correctness: \(r.editor)") + "\n"
     md += "### Style: \(r.editor)\n\n| | Words/min | Cuts/min | First word | 90% of pauses under | Longest pause | Pauses >0.5s per min |\n|---|---|---|---|---|---|---|\n"
     md += "| This editor (average) | \(f1(average(r) { $0.wordsPerMinute })) | \(f1(average(r) { $0.cutsPerMinute })) | \(f2(average(r) { $0.firstWordSec }))s | \(f2(average(r) { $0.pauseP90Sec }))s | \(f2(average(r) { $0.longestPauseSec }))s | \(f1(average(r) { $0.pausesOver0_5PerMinute })) |\n"
-    if let t = targets {
+    for (i, t) in allTargets.enumerated() {
         func range(_ k: String, _ unit: String = "") -> String { t.targets[k].map { "\(f2($0.low))–\(f2($0.high))\(unit)" } ?? "–" }
-        md += "| Target: \(t.contentType) (\(t.videoCount) refs\(t.provisional == true ? ", provisional" : "")) | \(range("wordsPerMinute")) | \(range("cutsPerMinute")) | \(range("firstWordSec", "s")) | \(range("pauseP90Sec", "s")) | \(range("longestPauseSec", "s")) | \(range("pausesOver0_5PerMinute")) |\n"
+        md += "| \(i == 0 ? "Target" : "For comparison"): \(t.contentType) (\(t.videoCount) refs\(t.provisional == true ? ", provisional" : "")) | \(range("wordsPerMinute")) | \(range("cutsPerMinute")) | \(range("firstWordSec", "s")) | \(range("pauseP90Sec", "s")) | \(range("longestPauseSec", "s")) | \(range("pausesOver0_5PerMinute")) |\n"
+    }
+    if targets != nil {
         let m = r.styleMatch.values.reduce(0, +) / Double(max(1, r.styleMatch.count))
         md += "\n**Style match: \(f1(m * 100)) / 100**\n"
     }

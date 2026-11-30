@@ -8,9 +8,9 @@ public struct CutOptions: Codable, Hashable, Sendable {
     /// Viral UGC keeps pauses up to ~0.7 s (see Benchmark/targets); shorter ones stay whole.
     public var maxPause: Double = 0.55
     /// Breathing room kept before and after speech.
-    public var padding: Double = 0.12
+    public var padding: Double = 0.14
     /// Silence always kept either side of speech at a cut, so edits breathe instead of sounding clipped.
-    public var breath: Double = 0.1
+    public var breath: Double = 0.13
     /// A gap this long between words starts a new phrase (used for retake detection).
     public var phraseGap: Double = 0.6
     public var removeRetakes = true

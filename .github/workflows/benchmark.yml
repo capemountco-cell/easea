@@ -24,7 +24,7 @@ jobs:
           LATEST=$(ls -d Benchmark/plans/*/ 2>/dev/null | sort | tail -1)
           if [ -n "$LATEST" ]; then PLANS="--plans ${LATEST%/}"; fi
           swift run -c release easea-bench Benchmark/cases $PLANS \
-            --targets Benchmark/targets/ugc-speech.json \
+            --targets Benchmark/targets/ugc-speech.json,Benchmark/targets/long-form.json \
             --summary "$GITHUB_STEP_SUMMARY" --json benchmark-results.json
 
       - uses: actions/upload-artifact@v4

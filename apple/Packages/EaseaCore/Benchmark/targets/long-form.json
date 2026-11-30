@@ -1,0 +1,54 @@
+{
+ "contentType": "long-form",
+ "videoCount": 20,
+ "excludedLowSpeech": 1,
+ "targets": {
+  "durationSec": {
+   "low": 180.0,
+   "high": 180.0,
+   "median": 180.0
+  },
+  "wordsPerMinute": {
+   "low": 153.35,
+   "high": 203.9,
+   "median": 167.3
+  },
+  "cutsPerMinute": {
+   "low": 3.22,
+   "high": 11.4,
+   "median": 6.15
+  },
+  "avgShotSec": {
+   "low": 5.25,
+   "high": 16.77,
+   "median": 9.23
+  },
+  "firstWordSec": {
+   "low": 0.0,
+   "high": 6.53,
+   "median": 0.27
+  },
+  "pauseP90Sec": {
+   "low": 0.0,
+   "high": 0.35,
+   "median": 0.22
+  },
+  "longestPauseSec": {
+   "low": 1.25,
+   "high": 6.2,
+   "median": 1.97
+  },
+  "pausesOver0_5PerMinute": {
+   "low": 4.33,
+   "high": 9.86,
+   "median": 6.75
+  },
+  "fillersPerMinute": {
+   "low": 0.0,
+   "high": 0.08,
+   "median": 0.0
+  }
+ },
+ "provisional": false,
+ "note": "First 3 minutes of 20 popular (100k+ views) CC BY speech-led videos; see tools/benchmark/SOURCES.md."
+}
