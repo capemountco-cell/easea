@@ -147,8 +147,14 @@ enum VideoRenderer {
         videoComposition.frameDuration = CMTime(value: 1, timescale: CMTimeScale(first.fps.rounded()))
         videoComposition.instructions = [instruction]
 
+        // Silent footage (screen recordings, B-roll) leaves the audio tracks empty, and an empty track
+        // makes export fail ("operation not supported for this media"): remove them.
+        var usedParams: [AVMutableAudioMixInputParameters] = []
+        for (track, params) in zip(audioTracks, mixParams) {
+            if track.segments.isEmpty { composition.removeTrack(track) } else { usedParams.append(params) }
+        }
         let audioMix = AVMutableAudioMix()
-        audioMix.inputParameters = mixParams
+        audioMix.inputParameters = usedParams
         let uprights = sources.map { src -> CGSize in
             let r = CGRect(origin: .zero, size: src.size).applying(src.transform)
             return CGSize(width: abs(r.width), height: abs(r.height))
