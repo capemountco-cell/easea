@@ -1,6 +1,7 @@
 import XCTest
 import AVFoundation
 import CoreText
+import ImageIO
 import EaseaCore
 
 /// On-screen text: Vision finds a caption burned into a video, and export redraws it.
@@ -51,6 +52,15 @@ final class ScreenTextRenderTests: XCTestCase {
         return url
     }
 
+    /// Saves a frame for inspection; CI uploads /tmp/render-test-frames when a test fails.
+    static func save(_ image: CGImage, as name: String) {
+        let dir = URL(fileURLWithPath: "/tmp/render-test-frames", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        guard let dest = CGImageDestinationCreateWithURL(dir.appendingPathComponent(name) as CFURL, "public.png" as CFString, 1, nil) else { return }
+        CGImageDestinationAddImage(dest, image, nil)
+        CGImageDestinationFinalize(dest)
+    }
+
     func testFindsPlainCaption() async throws {
         let url = try await captionVideo("Mark one email as spam")
         let blocks = try await ScreenTextAnalyzer.blocks(in: url, duration: 3)
@@ -86,6 +96,7 @@ final class ScreenTextRenderTests: XCTestCase {
         let frame: CGImage
         do { frame = try await gen.image(at: CMTime(seconds: 1.5, preferredTimescale: 600)).image }
         catch { return XCTFail("stage 3, frame grab: \(error)") }
+        Self.save(frame, as: "sharp-text-export.png")
         let found = try ScreenTextAnalyzer.recognize(frame, at: 1.5).map { $0.text.lowercased() }
         XCTAssertTrue(found.contains { $0.contains("noise") }, "\(found)")
     }
