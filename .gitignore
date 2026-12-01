@@ -40,3 +40,6 @@ DerivedData/
 
 # Local copies of CI-built IPAs
 build-output/
+
+__pycache__/
+*.pyc
