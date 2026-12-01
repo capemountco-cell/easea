@@ -24,6 +24,11 @@ struct CutPipeline {
         var analyses: [SourceAnalysis]
         if let cached = cachedAnalyses, cached.count == sourceURLs.count {
             analyses = cached
+            // Projects analyzed before silent-footage editing existed: measure motion now.
+            for i in analyses.indices where analyses[i].words.isEmpty && analyses[i].motion == nil {
+                try Task.checkCancellation()
+                analyses[i].motion = try? await MotionAnalyzer.motion(of: sourceURLs[i])
+            }
         } else {
             analyses = []
             let total = Double(sourceURLs.count)
@@ -45,7 +50,13 @@ struct CutPipeline {
                 let words = try await Transcriber().transcribe(audioURL: audioURL, duration: durations[i]) { p in
                     progress(base + share * (0.2 + 0.8 * p), label)
                 }
-                analyses.append(SourceAnalysis(duration: durations[i], words: words, loudness: loudness, spectrum: spectrum))
+                var analysis = SourceAnalysis(duration: durations[i], words: words, loudness: loudness, spectrum: spectrum)
+                if words.isEmpty {
+                    // No speech (screen recording, demo, B-roll): edit by what's moving instead.
+                    progress(base + share * 0.98, sourceURLs.count > 1 ? "Watching take \(i + 1) of \(sourceURLs.count)" : "Watching your video")
+                    analysis.motion = try? await MotionAnalyzer.motion(of: url)
+                }
+                analyses.append(analysis)
             }
         }
 

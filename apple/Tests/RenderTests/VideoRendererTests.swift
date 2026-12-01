@@ -155,6 +155,16 @@ final class VideoRendererTests: XCTestCase {
         XCTAssertEqual(size.map { $0.width / $0.height } ?? 0, 1, accuracy: 0.02)
     }
 
+    func testMeasuresMotion() async throws {
+        // The test video changes brightness every frame: always moving.
+        let url = try await makeSourceVideo()
+        let motion = try XCTUnwrap(try await MotionAnalyzer.motion(of: url))
+        XCTAssertEqual(motion.frameDuration, 1.0 / 15, accuracy: 1e-6)
+        XCTAssertEqual(motion.duration, 2.0, accuracy: 0.2)
+        let moving = motion.values.dropFirst().filter { $0 >= Motion.stillLevel }.count
+        XCTAssertGreaterThan(Double(moving) / Double(max(1, motion.values.count - 1)), 0.9)
+    }
+
     func testFillTransformCoversFrame() {
         // Landscape 1920×1080 into vertical 1080×1920: height fills, sides are cropped.
         let render = CGSize(width: 1080, height: 1920)

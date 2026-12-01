@@ -196,8 +196,13 @@ public struct AutoCutEngine: Sendable {
         for (i, source) in sources.enumerated() {
             let words = kept[i]
             if words.isEmpty {
-                // No speech recognized: fall back to loudness so non-verbal clips aren't lost.
-                if source.words.isEmpty, let loudness = source.loudness {
+                if source.words.isEmpty, let motion = source.motion, !motion.values.isEmpty {
+                    // Silent footage (screen recordings, demos): shorten the frozen stretches.
+                    clips += StillTrimmer.keepRanges(motion, hold: stillHold).map {
+                        Clip(sourceIndex: i, start: $0.lowerBound, end: min(source.duration, $0.upperBound))
+                    }
+                } else if source.words.isEmpty, let loudness = source.loudness {
+                    // No speech recognized: fall back to loudness so non-verbal clips aren't lost.
                     clips += loudRanges(loudness, duration: source.duration).map {
                         Clip(sourceIndex: i, start: $0.lowerBound, end: $0.upperBound)
                     }
@@ -245,6 +250,10 @@ public struct AutoCutEngine: Sendable {
         )
         return (edl, report)
     }
+
+    /// How long a frozen screen stays in silent footage: follows "Longest pause kept"
+    /// (Tight about half a second, default about one, Relaxed about one and a half).
+    var stillHold: Double { max(0.5, options.maxPause * 1.5) }
 
     /// A person scrubs the footage about twice and spends ~20 s finding and making each cut.
     public static func estimateManualEditTime(footage: Double, trims: Int) -> Double {
