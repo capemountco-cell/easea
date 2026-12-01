@@ -58,10 +58,14 @@ enum VideoRenderer {
             sources.append(source)
         }
 
-        // Output size follows the first clip's (rotated) orientation.
+        // Output size follows the first clip's (rotated) orientation, or the chosen frame shape.
         let first = sources[edl.clips[0].sourceIndex]
         let rotated = CGRect(origin: .zero, size: first.size).applying(first.transform)
-        let renderSize = CGSize(width: abs(rotated.width).rounded(), height: abs(rotated.height).rounded())
+        let natural = CGSize(width: abs(rotated.width).rounded(), height: abs(rotated.height).rounded())
+        let settings = project.exportSettings
+        let renderSize = outputSize(source: natural, shape: settings.shape)
+        let cropping = settings.shape != .original
+        let focus = CGPoint(x: settings.focusX ?? 0.5, y: settings.focusY ?? 0.4)
 
         let composition = AVMutableComposition()
         guard let videoTrack = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) else {
@@ -90,7 +94,9 @@ enum VideoRenderer {
             if let video = src.video {
                 try insert(CMTimeRange(start: start, duration: duration), of: video, available: src.videoRange,
                            into: videoTrack, at: cursor)
-                let base = fitTransform(src.transform, natural: src.size, into: renderSize)
+                let base = cropping
+                    ? fillTransform(src.transform, natural: src.size, into: renderSize, focus: focus)
+                    : fitTransform(src.transform, natural: src.size, into: renderSize)
                 let outStart = cursor.seconds, outEnd = outStart + clip.duration
                 func framing(at t: Double) -> CGAffineTransform {
                     AutoZoom.isZoomed(at: t, switches: zoomSwitches) ? base.concatenating(punch) : base
@@ -166,6 +172,31 @@ enum VideoRenderer {
         return CGAffineTransform(translationX: -cx, y: -cy)
             .concatenating(CGAffineTransform(scaleX: scale, y: scale))
             .concatenating(CGAffineTransform(translationX: cx, y: cy))
+    }
+
+    /// Output size for a frame shape: the footage's short side is kept, so no detail is thrown away
+    /// by scaling down before the crop. Even dimensions, as video encoders require.
+    static func outputSize(source: CGSize, shape: FrameShape) -> CGSize {
+        guard let aspect = shape.aspect, source.width > 0, source.height > 0 else { return source }
+        let short = min(source.width, source.height)
+        func even(_ x: Double) -> Double { (x / 2).rounded() * 2 }
+        return aspect >= 1
+            ? CGSize(width: even(short * aspect), height: even(short))
+            : CGSize(width: even(short), height: even(short / aspect))
+    }
+
+    /// Rotates a track upright and scales it to fill the render area, cropping what doesn't fit.
+    /// `focus` places the crop: (0.5, 0.5) is centred, 0 shows the left/top edge, 1 the right/bottom.
+    static func fillTransform(_ preferred: CGAffineTransform, natural: CGSize, into render: CGSize, focus: CGPoint) -> CGAffineTransform {
+        let rect = CGRect(origin: .zero, size: natural).applying(preferred)
+        let upright = preferred.concatenating(CGAffineTransform(translationX: -rect.minX, y: -rect.minY))
+        let scale = max(render.width / rect.width, render.height / rect.height)
+        let fx = min(1, max(0, focus.x)), fy = min(1, max(0, focus.y))
+        let tx = (render.width - rect.width * scale) * fx
+        let ty = (render.height - rect.height * scale) * fy
+        return upright
+            .concatenating(CGAffineTransform(scaleX: scale, y: scale))
+            .concatenating(CGAffineTransform(translationX: tx, y: ty))
     }
 
     /// Rotates a track upright and fits it inside the render area.

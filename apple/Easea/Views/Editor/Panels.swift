@@ -145,11 +145,45 @@ struct ExportPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Picker("Resolution", selection: $project.exportSettings.resolution) {
+            Text("Made for").font(.subheadline.weight(.semibold))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    chip("Custom", selected: settings.platform == nil) { project.exportSettings.platform = nil }
+                    ForEach(ExportPlatform.allCases) { p in
+                        chip(p.label, selected: settings.platform == p) { project.exportSettings.apply(p) }
+                    }
+                }
+            }
+            if let p = settings.platform {
+                Text(p.summary).font(.footnote).foregroundStyle(.secondary)
+            }
+
+            Picker("Shape", selection: Binding(
+                get: { settings.shape },
+                set: { project.exportSettings.frame = $0 == .original ? nil : $0; project.exportSettings.platform = nil })) {
+                ForEach(FrameShape.allCases) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            if settings.shape != .original {
+                LabeledContent("Side to side") {
+                    Slider(value: Binding(get: { settings.focusX ?? 0.5 }, set: { project.exportSettings.focusX = $0 }), in: 0...1)
+                }
+                LabeledContent("Up and down") {
+                    Slider(value: Binding(get: { settings.focusY ?? 0.4 }, set: { project.exportSettings.focusY = $0 }), in: 0...1)
+                }
+                Text("Your footage is cropped to fill the frame. Move the crop to keep yourself in shot.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+
+            Picker("Resolution", selection: Binding(
+                get: { settings.resolution },
+                set: { project.exportSettings.resolution = $0; project.exportSettings.platform = nil })) {
                 ForEach(ExportResolution.allCases) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
-            Toggle("HEVC (smaller files)", isOn: $project.exportSettings.hevc)
+            Toggle("HEVC (smaller files)", isOn: Binding(
+                get: { settings.hevc },
+                set: { project.exportSettings.hevc = $0; project.exportSettings.platform = nil }))
             Toggle("Overlap audio between cuts", isOn: $project.overlapAudio)
             Toggle("Auto zoom on cuts", isOn: Binding(get: { project.autoZoom ?? true }, set: { project.autoZoom = $0 }))
 
@@ -171,6 +205,20 @@ struct ExportPanel: View {
                 Text(message).font(.footnote).foregroundStyle(.secondary)
             }
         }
+    }
+
+    private var settings: ExportSettings { project.exportSettings }
+
+    private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .background(selected ? Theme.brand : Color.secondary.opacity(0.15), in: Capsule())
+                .foregroundStyle(selected ? Color.white : Color.primary)
+        }
+        .buttonStyle(.plain)
     }
 
     private func export() async {

@@ -82,9 +82,75 @@ enum ExportResolution: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+/// Shape of the finished video. Anything but `original` crops the footage to fill the frame.
+enum FrameShape: String, Codable, CaseIterable, Identifiable {
+    case original, vertical, portrait, square, landscape
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .original: "Original"
+        case .vertical: "9:16"
+        case .portrait: "4:5"
+        case .square: "1:1"
+        case .landscape: "16:9"
+        }
+    }
+    /// Width ÷ height; nil keeps the footage's own shape.
+    var aspect: Double? {
+        switch self {
+        case .original: nil
+        case .vertical: 9.0 / 16
+        case .portrait: 4.0 / 5
+        case .square: 1
+        case .landscape: 16.0 / 9
+        }
+    }
+}
+
+/// One-tap export settings for where the video will be posted.
+enum ExportPlatform: String, Codable, CaseIterable, Identifiable {
+    case tiktok, reels, shorts, youtube, x
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .tiktok: "TikTok"
+        case .reels: "Reels"
+        case .shorts: "Shorts"
+        case .youtube: "YouTube"
+        case .x: "X"
+        }
+    }
+    var frame: FrameShape {
+        switch self {
+        case .tiktok, .reels, .shorts: .vertical
+        case .youtube, .x: .landscape
+        }
+    }
+    var resolution: ExportResolution { .hd1080 }
+    /// H.264 everywhere: every platform accepts it, and it uploads without re-encoding surprises.
+    var hevc: Bool { false }
+    var summary: String { "\(frame.label) · \(resolution.rawValue) · H.264" }
+}
+
 struct ExportSettings: Codable, Hashable {
     var resolution: ExportResolution = .hd1080
     var hevc = true
+    /// nil = original shape.
+    var frame: FrameShape?
+    /// The platform these settings were picked for, until changed by hand.
+    var platform: ExportPlatform?
+    /// Where the crop sits when the footage doesn't match the frame (0 = left/top, 1 = right/bottom).
+    var focusX: Double?
+    var focusY: Double?
+
+    var shape: FrameShape { frame ?? .original }
+
+    mutating func apply(_ p: ExportPlatform) {
+        platform = p
+        frame = p.frame
+        resolution = p.resolution
+        hevc = p.hevc
+    }
 }
 
 struct Project: Codable, Hashable, Identifiable {
