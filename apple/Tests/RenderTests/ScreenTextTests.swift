@@ -67,19 +67,25 @@ final class ScreenTextRenderTests: XCTestCase {
         var p = Project(title: "Sharp")
         p.sources = [SourceMedia(fileName: "x.mov", duration: 3)]
         var analysis = SourceAnalysis(duration: 3, words: [])
-        analysis.screenText = try await ScreenTextAnalyzer.blocks(in: url, duration: 3)
+        do { analysis.screenText = try await ScreenTextAnalyzer.blocks(in: url, duration: 3) }
+        catch { return XCTFail("stage 1, text analysis: \(error)") }
         XCTAssertFalse(analysis.screenText?.isEmpty ?? true)
         p.analyses = [analysis]
         p.edl = EditDecisionList(clips: [Clip(sourceIndex: 0, start: 0, end: 3)])
         p.exportSettings.apply(.tiktok)                     // reframed to 9:16: text must follow
         TextSharpening.isEnabled = true
-        let out = try await Exporter.export(project: p, sourceURLs: [url]) { _ in }
+        let out: URL
+        do { out = try await Exporter.export(project: p, sourceURLs: [url]) { _ in } }
+        catch { return XCTFail("stage 2, export: \(error)") }
         temp.append(out)
-        let duration = try await AVURLAsset(url: out).load(.duration).seconds
+        let asset = AVURLAsset(url: out)
+        let duration = try await asset.load(.duration).seconds
         XCTAssertEqual(duration, 3, accuracy: 0.2)
         // The caption is still readable in the export, at its new place.
-        let gen = AVAssetImageGenerator(asset: AVURLAsset(url: out))
-        let frame = try await gen.image(at: CMTime(seconds: 1.5, preferredTimescale: 600)).image
+        let gen = AVAssetImageGenerator(asset: asset)
+        let frame: CGImage
+        do { frame = try await gen.image(at: CMTime(seconds: 1.5, preferredTimescale: 600)).image }
+        catch { return XCTFail("stage 3, frame grab: \(error)") }
         let found = try ScreenTextAnalyzer.recognize(frame, at: 1.5).map { $0.text.lowercased() }
         XCTAssertTrue(found.contains { $0.contains("noise") }, "\(found)")
     }
