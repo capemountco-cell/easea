@@ -52,7 +52,7 @@ struct YouView: View {
                 }
 
                 Section("Privacy") {
-                    Label("Your videos never leave your device. To make your edit, Easea sends the transcript of what you said to its servers.",
+                    Label("Your videos never leave your device. To make your edit, Vidmate sends the transcript of what you said to its servers.",
                           systemImage: "lock.shield")
                         .font(.footnote)
                 }
