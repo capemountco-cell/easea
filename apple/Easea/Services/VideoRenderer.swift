@@ -292,7 +292,8 @@ enum VideoRenderer {
                 for (a, z) in zip(edges, edges.dropFirst()) {
                     let zoomed = AutoZoom.isZoomed(at: (a + z) / 2, switches: plan.zoomSwitches)
                     let rect = zoomed ? base.applying(plan.punch) : base
-                    guard rect.intersects(CGRect(origin: .zero, size: plan.renderSize)) else { continue }
+                    guard rect.width.isFinite, rect.height.isFinite, rect.width > 2, rect.height > 2,
+                          rect.intersects(CGRect(origin: .zero, size: plan.renderSize)) else { continue }
                     let layer = sharpTextLayer(b, in: rect)
                     show(layer, from: a, to: z)
                     parent.addSublayer(layer)
@@ -310,8 +311,8 @@ enum VideoRenderer {
         // Size the font to the line, then shrink if the line would run wider than the original.
         var size = rect.height * 0.78
         func line(_ s: Double) -> (NSAttributedString, Double) {
-            let font = CTFontCreateUIFontForLanguage(b.bold ? .emphasizedSystem : .system, s, nil)
-                ?? CTFontCreateWithName("Helvetica" as CFString, s, nil)
+            // Helvetica Neue ships on iOS and macOS and renders reliably in export (system UI fonts don't always).
+            let font = CTFontCreateWithName((b.bold ? "HelveticaNeue-Bold" : "HelveticaNeue") as CFString, s, nil)
             let text = NSAttributedString(string: b.text, attributes: [
                 NSAttributedString.Key(kCTFontAttributeName as String): font,
                 NSAttributedString.Key(kCTForegroundColorAttributeName as String): color(b.ink),
@@ -322,7 +323,7 @@ enum VideoRenderer {
         if width > rect.width * 1.04 { size *= rect.width * 1.04 / width; (text, width) = line(size) }
         let label = CATextLayer()
         label.string = text
-        label.contentsScale = 2
+        label.contentsScale = 1
         let centered = abs((b.x + b.width / 2) - 0.5) < 0.04
         label.alignmentMode = centered ? .center : .left
         let lineHeight = size * 1.25
