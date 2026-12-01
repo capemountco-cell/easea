@@ -9,6 +9,8 @@ struct YouView: View {
     @Environment(CloudAccount.self) private var account
     @State private var notificationsAllowed: Bool?
     @State private var shareQuality = QualityReporter.isEnabled
+    @State private var sharpenText = TextSharpening.isEnabled
+    @State private var sharpenCustom = TextSharpening.includesCustom
 
     var body: some View {
         @Bindable var settings = settings
@@ -41,6 +43,20 @@ struct YouView: View {
                     Text("Automatic cut")
                 } footer: {
                     Text("Tight cuts rambling and filler hard; Relaxed only removes mistakes. Use “Rebuild with current settings” in the editor to apply pause and silence changes to an existing cut.")
+                }
+
+                Section {
+                    Toggle("Sharpen on-screen text", isOn: $sharpenText)
+                        .frame(minHeight: 44)
+                        .onChange(of: sharpenText) { _, on in TextSharpening.isEnabled = on }
+                    Toggle("Include stylized text", isOn: $sharpenCustom)
+                        .frame(minHeight: 44)
+                        .disabled(!sharpenText)
+                        .onChange(of: sharpenCustom) { _, on in TextSharpening.includesCustom = on }
+                } header: {
+                    Text("Export quality")
+                } footer: {
+                    Text("Titles, captions and labels already in your video are redrawn at full resolution, so they stay crisp when the video is cropped or zoomed. Decorative or animated lettering is left as filmed unless you include stylized text.")
                 }
 
                 Section("Notifications") {

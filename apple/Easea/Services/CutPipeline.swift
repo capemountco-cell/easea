@@ -29,6 +29,10 @@ struct CutPipeline {
                 try Task.checkCancellation()
                 analyses[i].motion = try? await MotionAnalyzer.motion(of: sourceURLs[i])
             }
+            for i in analyses.indices where TextSharpening.isEnabled && analyses[i].screenText == nil {
+                try Task.checkCancellation()
+                analyses[i].screenText = try? await ScreenTextAnalyzer.blocks(in: sourceURLs[i], duration: durations[i])
+            }
         } else {
             analyses = []
             let total = Double(sourceURLs.count)
@@ -55,6 +59,10 @@ struct CutPipeline {
                     // No speech (screen recording, demo, B-roll): edit by what's moving instead.
                     progress(base + share * 0.98, sourceURLs.count > 1 ? "Watching take \(i + 1) of \(sourceURLs.count)" : "Watching your video")
                     analysis.motion = try? await MotionAnalyzer.motion(of: url)
+                }
+                if TextSharpening.isEnabled {
+                    // Text burned into the footage, redrawn sharply on export.
+                    analysis.screenText = try? await ScreenTextAnalyzer.blocks(in: url, duration: durations[i])
                 }
                 analyses.append(analysis)
             }

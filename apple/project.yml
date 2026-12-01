@@ -61,6 +61,7 @@ targets:
       - path: Easea/Services/VideoRenderer.swift
       - path: Easea/Services/Exporter.swift
       - path: Easea/Services/MotionAnalyzer.swift
+      - path: Easea/Services/ScreenTextAnalyzer.swift
       - path: Tests/RenderTests
     dependencies:
       - package: EaseaCore

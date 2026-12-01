@@ -13,6 +13,13 @@ enum VideoRenderer {
         var renderSize: CGSize
         /// The source files, retained for as long as the plan is played or exported.
         var sourceAssets: [AVURLAsset] = []
+        /// Per source: maps upright source pixels to output pixels (before punch-in zooms).
+        var placements: [CGAffineTransform] = []
+        /// Per source: upright size in pixels.
+        var uprightSizes: [CGSize] = []
+        /// Output times where the punch-in zoom toggles, and the zoom itself.
+        var zoomSwitches: [Double] = []
+        var punch: CGAffineTransform = .identity
     }
 
     /// How far each clip's audio runs into the next when "overlap audio" is on.
@@ -142,8 +149,16 @@ enum VideoRenderer {
 
         let audioMix = AVMutableAudioMix()
         audioMix.inputParameters = mixParams
+        let uprights = sources.map { src -> CGSize in
+            let r = CGRect(origin: .zero, size: src.size).applying(src.transform)
+            return CGSize(width: abs(r.width), height: abs(r.height))
+        }
+        let placements = uprights.map { size in
+            cropping ? fillPlacement(size, into: renderSize, focus: focus) : fitPlacement(size, into: renderSize)
+        }
         return Plan(composition: composition, videoComposition: videoComposition, audioMix: audioMix,
-                    renderSize: renderSize, sourceAssets: sources.map(\.asset))
+                    renderSize: renderSize, sourceAssets: sources.map(\.asset), placements: placements,
+                    uprightSizes: uprights, zoomSwitches: zoomSwitches, punch: punch)
     }
 
     /// Inserts `range` of a source track, clipped to where that track has media.
@@ -190,13 +205,24 @@ enum VideoRenderer {
     static func fillTransform(_ preferred: CGAffineTransform, natural: CGSize, into render: CGSize, focus: CGPoint) -> CGAffineTransform {
         let rect = CGRect(origin: .zero, size: natural).applying(preferred)
         let upright = preferred.concatenating(CGAffineTransform(translationX: -rect.minX, y: -rect.minY))
-        let scale = max(render.width / rect.width, render.height / rect.height)
+        return upright.concatenating(fillPlacement(CGSize(width: abs(rect.width), height: abs(rect.height)), into: render, focus: focus))
+    }
+
+    /// Upright source pixels → output pixels, filling the frame (cropping what doesn't fit).
+    static func fillPlacement(_ upright: CGSize, into render: CGSize, focus: CGPoint) -> CGAffineTransform {
+        let scale = max(render.width / upright.width, render.height / upright.height)
         let fx = min(1, max(0, focus.x)), fy = min(1, max(0, focus.y))
-        let tx = (render.width - rect.width * scale) * fx
-        let ty = (render.height - rect.height * scale) * fy
-        return upright
-            .concatenating(CGAffineTransform(scaleX: scale, y: scale))
-            .concatenating(CGAffineTransform(translationX: tx, y: ty))
+        let tx = (render.width - upright.width * scale) * fx
+        let ty = (render.height - upright.height * scale) * fy
+        return CGAffineTransform(scaleX: scale, y: scale).concatenating(CGAffineTransform(translationX: tx, y: ty))
+    }
+
+    /// Upright source pixels → output pixels, fitting inside the frame.
+    static func fitPlacement(_ upright: CGSize, into render: CGSize) -> CGAffineTransform {
+        let scale = min(render.width / upright.width, render.height / upright.height)
+        let tx = (render.width - upright.width * scale) / 2
+        let ty = (render.height - upright.height * scale) / 2
+        return CGAffineTransform(scaleX: scale, y: scale).concatenating(CGAffineTransform(translationX: tx, y: ty))
     }
 
     /// Rotates a track upright and fits it inside the render area.
@@ -234,6 +260,9 @@ enum VideoRenderer {
                 parent.addSublayer(layer)
             }
         }
+        if TextSharpening.isEnabled, let analyses = project.analyses, let edl = project.edl {
+            addSharpText(to: parent, plan: plan, analyses: analyses, edl: edl, includeCustom: TextSharpening.includesCustom)
+        }
         for overlay in project.overlays {
             let layer = textLayer(overlay.text, font: overlay.font, size: overlay.size * size.width, color: overlay.color,
                                   background: overlay.background, center: CGPoint(x: overlay.x, y: overlay.y), in: size)
@@ -243,6 +272,64 @@ enum VideoRenderer {
 
         plan.videoComposition.animationTool = AVVideoCompositionCoreAnimationTool(
             postProcessingAsVideoLayer: videoLayer, in: parent)
+    }
+
+    /// Text burned into the footage, redrawn at full resolution: the original is hidden under its own
+    /// background colour and the same words are drawn crisply in the same place, following reframing and
+    /// punch-in zooms. Stylized text is left alone unless `includeCustom`.
+    static func addSharpText(to parent: CALayer, plan: Plan, analyses: [SourceAnalysis], edl: EditDecisionList, includeCustom: Bool) {
+        for (si, analysis) in analyses.enumerated() {
+            guard let blocks = analysis.screenText, !blocks.isEmpty,
+                  plan.placements.indices.contains(si), plan.uprightSizes.indices.contains(si) else { continue }
+            let size = plan.uprightSizes[si], place = plan.placements[si]
+            for item in ScreenTextTracker.layout(blocks.filter { includeCustom || !$0.custom }, sourceIndex: si, on: edl) {
+                let b = item.block
+                let base = CGRect(x: b.x * size.width, y: b.y * size.height, width: b.width * size.width, height: b.height * size.height)
+                    .applying(place)
+                // Split the visible span where the punch-in zoom toggles, one layer pair per framing.
+                var edges = [item.start] + plan.zoomSwitches.filter { $0 > item.start + 0.01 && $0 < item.end - 0.01 } + [item.end]
+                edges = Array(Set(edges)).sorted()
+                for (a, z) in zip(edges, edges.dropFirst()) {
+                    let zoomed = AutoZoom.isZoomed(at: (a + z) / 2, switches: plan.zoomSwitches)
+                    let rect = zoomed ? base.applying(plan.punch) : base
+                    guard rect.intersects(CGRect(origin: .zero, size: plan.renderSize)) else { continue }
+                    let layer = sharpTextLayer(b, in: rect)
+                    show(layer, from: a, to: z)
+                    parent.addSublayer(layer)
+                }
+            }
+        }
+    }
+
+    private static func sharpTextLayer(_ b: ScreenTextBlock, in rect: CGRect) -> CALayer {
+        func color(_ c: [Double]) -> CGColor { CGColor(srgbRed: c[safe: 0], green: c[safe: 1], blue: c[safe: 2], alpha: 1) }
+        let pad = rect.height * 0.18
+        let container = CALayer()
+        container.frame = rect.insetBy(dx: -pad, dy: -pad * 0.6)
+        container.backgroundColor = color(b.background)        // hides the original, softer text
+        // Size the font to the line, then shrink if the line would run wider than the original.
+        var size = rect.height * 0.78
+        func line(_ s: Double) -> (NSAttributedString, Double) {
+            let font = CTFontCreateUIFontForLanguage(b.bold ? .emphasizedSystem : .system, s, nil)
+                ?? CTFontCreateWithName("Helvetica" as CFString, s, nil)
+            let text = NSAttributedString(string: b.text, attributes: [
+                NSAttributedString.Key(kCTFontAttributeName as String): font,
+                NSAttributedString.Key(kCTForegroundColorAttributeName as String): color(b.ink),
+            ])
+            return (text, CTLineGetTypographicBounds(CTLineCreateWithAttributedString(text), nil, nil, nil))
+        }
+        var (text, width) = line(size)
+        if width > rect.width * 1.04 { size *= rect.width * 1.04 / width; (text, width) = line(size) }
+        let label = CATextLayer()
+        label.string = text
+        label.contentsScale = 2
+        let centered = abs((b.x + b.width / 2) - 0.5) < 0.04
+        label.alignmentMode = centered ? .center : .left
+        let lineHeight = size * 1.25
+        label.frame = CGRect(x: pad, y: (container.bounds.height - lineHeight) / 2 + size * 0.05,
+                             width: container.bounds.width - pad * 2, height: lineHeight)
+        container.addSublayer(label)
+        return container
     }
 
     /// A rounded background pill containing centered, wrapped text.
@@ -291,4 +378,21 @@ enum VideoRenderer {
 
 extension RGBA {
     var cgColor: CGColor { CGColor(srgbRed: r, green: g, blue: b, alpha: a) }
+}
+
+private extension Array where Element == Double {
+    subscript(safe i: Int) -> Double { indices.contains(i) ? self[i] : 0 }
+}
+
+/// "Sharpen on-screen text" (You → Export quality). On by default; stylized text is left alone unless
+/// the second switch is on.
+enum TextSharpening {
+    static var isEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: "sharpenText") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "sharpenText") }
+    }
+    static var includesCustom: Bool {
+        get { UserDefaults.standard.bool(forKey: "sharpenCustomText") }
+        set { UserDefaults.standard.set(newValue, forKey: "sharpenCustomText") }
+    }
 }
