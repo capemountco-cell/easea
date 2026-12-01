@@ -6,7 +6,9 @@ import EaseaCore
 struct YouView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(ProjectStore.self) private var store
+    @Environment(CloudAccount.self) private var account
     @State private var notificationsAllowed: Bool?
+    @State private var shareQuality = QualityReporter.isEnabled
 
     var body: some View {
         @Bindable var settings = settings
@@ -51,10 +53,27 @@ struct YouView: View {
                     }
                 }
 
-                Section("Privacy") {
-                    Label("Your videos never leave your device. To make your edit, Vidmate sends the transcript of what you said to its servers.",
+                if account.isAvailable {
+                    AccountSection()
+                }
+
+                Section {
+                    Label(account.isSignedIn
+                          ? "Your videos sync to your account so your other devices can open them. To make your edit, Vidmate sends the transcript of what you said to its servers."
+                          : "Your videos stay on this device unless you sign in to sync. To make your edit, Vidmate sends the transcript of what you said to its servers.",
                           systemImage: "lock.shield")
                         .font(.footnote)
+                    if account.isAvailable {
+                        Toggle("Help improve editing", isOn: $shareQuality)
+                            .frame(minHeight: 44)
+                            .onChange(of: shareQuality) { _, on in QualityReporter.isEnabled = on }
+                    }
+                } header: {
+                    Text("Privacy")
+                } footer: {
+                    if account.isAvailable {
+                        Text("Sends anonymous numbers about each edit, like its length, how much was cut and whether you changed it, so automatic editing gets better. Never your video, voice, words or account.")
+                    }
                 }
 
                 Section("Storage") {

@@ -182,6 +182,7 @@ struct ExportPanel: View {
                 Task { @MainActor in progress = p }
             }
             exportedURL = url
+            QualityReporter.send("export", project: project)
             try await PhotoLibrary.save(videoAt: url)
             message = "Saved to Photos."
         } catch is CancellationError {

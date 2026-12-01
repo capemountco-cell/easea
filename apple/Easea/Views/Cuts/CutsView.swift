@@ -122,6 +122,7 @@ struct CutsView: View {
             guard let project = store.project(id) else { continue }
             do {
                 let url = try await Exporter.export(project: project, sourceURLs: store.sourceURLs(for: project)) { _ in }
+                QualityReporter.send("export", project: project)
                 try await PhotoLibrary.save(videoAt: url)
                 try? FileManager.default.removeItem(at: url)
             } catch {

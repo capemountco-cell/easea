@@ -118,5 +118,12 @@ struct Project: Codable, Hashable, Identifiable {
     var overlapAudio = false
     var exportSettings = ExportSettings()
 
+    /// Last local change; sync keeps the newest version of each project.
+    var modifiedAt: Date?
+    /// Anonymous quality tracking: a random id per automatic edit, and how much the user changed it.
+    var qualityID: UUID?
+    var userEdits: Int?
+    var reEdits: Int?
+
     var footageDuration: Double { sources.reduce(0) { $0 + $1.duration } }
 }

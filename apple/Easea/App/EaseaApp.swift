@@ -8,6 +8,9 @@ struct EaseaApp: App {
     @State private var settings: AppSettings
     @State private var queue: CutQueue
     @State private var router = Router()
+    @State private var account: CloudAccount
+    @State private var sync: CloudSync
+    @Environment(\.scenePhase) private var scenePhase
     private static let notificationRouter = NotificationRouter()
 
     init() {
@@ -16,6 +19,9 @@ struct EaseaApp: App {
         _store = State(initialValue: store)
         _settings = State(initialValue: settings)
         _queue = State(initialValue: CutQueue(store: store, settings: settings))
+        let account = CloudAccount()
+        _account = State(initialValue: account)
+        _sync = State(initialValue: CloudSync(store: store, account: account))
         UNUserNotificationCenter.current().delegate = Self.notificationRouter
     }
 
@@ -26,8 +32,14 @@ struct EaseaApp: App {
                 .environment(settings)
                 .environment(queue)
                 .environment(router)
+                .environment(account)
+                .environment(sync)
                 .onAppear {
                     Self.notificationRouter.onOpenProject = { router.open($0) }
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    // Pick up cuts made on other devices whenever the app comes back.
+                    if phase == .active { Task { await sync.sync() } }
                 }
                 #if os(macOS)
                 .frame(minWidth: 900, minHeight: 640)
