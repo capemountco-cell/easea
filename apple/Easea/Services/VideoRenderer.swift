@@ -309,34 +309,51 @@ enum VideoRenderer {
     }
 
     private static func sharpTextLayer(_ b: ScreenTextBlock, in rect: CGRect) -> CALayer {
-        func color(_ c: [Double]) -> CGColor { CGColor(srgbRed: c[safe: 0], green: c[safe: 1], blue: c[safe: 2], alpha: 1) }
-        let pad = rect.height * 0.18
-        let container = CALayer()
-        container.frame = rect.insetBy(dx: -pad, dy: -pad * 0.6)
-        container.backgroundColor = color(b.background)        // hides the original, softer text
-        // Size the font to the line, then shrink if the line would run wider than the original.
+        func color(_ c: [Double], _ alpha: Double = 1) -> CGColor { CGColor(srgbRed: c[safe: 0], green: c[safe: 1], blue: c[safe: 2], alpha: alpha) }
+        let pad = rect.height * 0.35
+        let frame = rect.insetBy(dx: -pad, dy: -pad)
+        let layer = CALayer()
+        layer.frame = frame
+        // Drawn into an image (always renders in export, unlike text layers), at 2x for crisp edges.
+        let scale = 2.0
+        let w = Int((frame.width * scale).rounded(.up)), h = Int((frame.height * scale).rounded(.up))
+        guard w > 0, h > 0, let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                                 space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return layer }
+        ctx.scaleBy(x: scale, y: scale)
+        // Cover the original text; the edge fades out so a slight colour shift never shows as a box.
+        let steps = 8
+        for i in 0..<steps {
+            let inset = pad * Double(steps - i) / Double(steps)
+            ctx.setFillColor(color(b.background, 1.0 / Double(steps - i)))
+            ctx.fill(CGRect(origin: .zero, size: frame.size).insetBy(dx: inset * 0.9, dy: inset * 0.9))
+        }
+        ctx.setFillColor(color(b.background))
+        ctx.fill(CGRect(origin: .zero, size: frame.size).insetBy(dx: pad * 0.6, dy: pad * 0.6))
+        // The text: sized to the line, shrunk if it would run wider than the original.
         var size = rect.height * 0.78
-        func line(_ s: Double) -> (NSAttributedString, Double) {
-            // Helvetica Neue ships on iOS and macOS and renders reliably in export (system UI fonts don't always).
+        func line(_ s: Double) -> (CTLine, Double, CGFloat, CGFloat) {
             let font = CTFontCreateWithName((b.bold ? "HelveticaNeue-Bold" : "HelveticaNeue") as CFString, s, nil)
             let text = NSAttributedString(string: b.text, attributes: [
                 NSAttributedString.Key(kCTFontAttributeName as String): font,
                 NSAttributedString.Key(kCTForegroundColorAttributeName as String): color(b.ink),
             ])
-            return (text, CTLineGetTypographicBounds(CTLineCreateWithAttributedString(text), nil, nil, nil))
+            let l = CTLineCreateWithAttributedString(text)
+            var ascent: CGFloat = 0, descent: CGFloat = 0
+            let width = CTLineGetTypographicBounds(l, &ascent, &descent, nil)
+            return (l, width, ascent, descent)
         }
-        var (text, width) = line(size)
-        if width > rect.width * 1.04 { size *= rect.width * 1.04 / width; (text, width) = line(size) }
-        let label = CATextLayer()
-        label.string = text
-        label.contentsScale = 1
+        var (ln, width, ascent, descent) = line(size)
+        if width > rect.width * 1.04 { size *= rect.width * 1.04 / width; (ln, width, ascent, descent) = line(size) }
         let centered = abs((b.x + b.width / 2) - 0.5) < 0.04
-        label.alignmentMode = centered ? .center : .left
-        let lineHeight = size * 1.25
-        label.frame = CGRect(x: pad, y: (container.bounds.height - lineHeight) / 2 + size * 0.05,
-                             width: container.bounds.width - pad * 2, height: lineHeight)
-        container.addSublayer(label)
-        return container
+        let x = centered ? (frame.width - width) / 2 : pad
+        // Bitmap y runs up; centre the line's ink height in the box.
+        let baseline = (frame.height - (ascent + descent)) / 2 + descent
+        ctx.textPosition = CGPoint(x: x, y: baseline)
+        CTLineDraw(ln, ctx)
+        layer.contents = ctx.makeImage()
+        layer.contentsGravity = .resize
+        return layer
     }
 
     /// A rounded background pill containing centered, wrapped text.
