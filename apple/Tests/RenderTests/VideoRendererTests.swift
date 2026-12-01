@@ -158,7 +158,8 @@ final class VideoRendererTests: XCTestCase {
     func testMeasuresMotion() async throws {
         // The test video changes brightness every frame: always moving.
         let url = try await makeSourceVideo()
-        let motion = try XCTUnwrap(try await MotionAnalyzer.motion(of: url))
+        let measured = try await MotionAnalyzer.motion(of: url)
+        let motion = try XCTUnwrap(measured)
         XCTAssertEqual(motion.frameDuration, 1.0 / 15, accuracy: 1e-6)
         XCTAssertEqual(motion.duration, 2.0, accuracy: 0.2)
         let moving = motion.values.dropFirst().filter { $0 >= Motion.stillLevel }.count
