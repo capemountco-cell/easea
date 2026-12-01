@@ -29,14 +29,15 @@ struct AccountSection: View {
                 }
                 .disabled(busy || !email.contains("@"))
             case .codeSent(let address):
-                Text("Enter the 6-digit code sent to \(address).")
+                Text("Enter the code sent to \(address), or paste the sign-in link from that email (press and hold the link to copy it).")
                     .font(.footnote).foregroundStyle(.secondary)
-                TextField("Code", text: $code)
+                TextField("Code or link", text: $code)
                     #if os(iOS)
                     .textContentType(.oneTimeCode)
-                    .keyboardType(.numberPad)
+                    .keyboardType(.asciiCapable)
+                    .textInputAutocapitalization(.never)
                     #endif
-                    .font(.title3.monospacedDigit())
+                    .autocorrectionDisabled()
                     .frame(minHeight: 44)
                 Button {
                     run {
@@ -48,7 +49,7 @@ struct AccountSection: View {
                 } label: {
                     Text("Sign in").frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .disabled(busy || code.count < 6)
+                .disabled(busy || code.trimmingCharacters(in: .whitespaces).count < 6)
                 Button("Use a different email") { code = ""; account.startOver() }
                     .frame(minHeight: 44)
             case .signedIn(let address):

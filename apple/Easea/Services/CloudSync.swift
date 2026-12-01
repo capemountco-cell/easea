@@ -4,8 +4,8 @@ import Observation
 /// Keeps projects (edit, captions, transcript) and their videos the same on every device signed in
 /// to the same account. Last change wins, per project.
 ///
-/// Backend: table `synced_projects` (id, user_id, title, document jsonb, media jsonb, deleted,
-/// updated_at set by the server) and private storage bucket `project-media`, path
+/// Backend: table `vidmate_projects` (id, user_id, title, document jsonb, media jsonb, deleted,
+/// updated_at set by the server) and private storage bucket `vidmate-media`, path
 /// `<user id>/<project id>/<file>`. Row-level security limits both to the owner.
 @MainActor
 @Observable
@@ -103,11 +103,11 @@ final class CloudSync {
     private func pushDeletions(_ client: CloudClient, _ token: String, _ userID: String) async throws {
         for (id, files) in meta.deletions {
             let row: [String: Any] = ["id": id.uuidString, "title": "", "document": [String: Any](), "media": [String](), "deleted": true]
-            try await client.send(client.request("rest/v1/synced_projects", method: "POST", token: token,
+            try await client.send(client.request("rest/v1/vidmate_projects", method: "POST", token: token,
                                                  headers: ["Prefer": "resolution=merge-duplicates,return=minimal"], json: [row]))
             if !files.isEmpty {
                 let paths = files.map { "\(userID)/\(id.uuidString)/\($0)" }
-                try? await client.send(client.request("storage/v1/object/project-media", method: "DELETE", token: token, json: ["prefixes": paths]))
+                try? await client.send(client.request("storage/v1/object/vidmate-media", method: "DELETE", token: token, json: ["prefixes": paths]))
             }
             meta.deletions[id] = nil
             meta.uploaded = meta.uploaded.filter { !$0.hasPrefix(id.uuidString) }
@@ -115,16 +115,29 @@ final class CloudSync {
     }
 
     private func push(_ client: CloudClient, _ token: String, _ userID: String) async throws {
-        let encoder = JSONEncoder()
+        var skipped: [String] = []
         for project in store.projects where !project.status.isWorking {
             let modified = project.modifiedAt ?? project.createdAt
             if let sent = meta.pushed[project.id], sent >= modified { continue }
+            do {
+                try await push(project, modified: modified, client, token, userID)
+            } catch let error as CloudError {
+                // One project failing (e.g. a video over the storage plan's size limit) doesn't stop the rest.
+                skipped.append("\(project.title): \(error.message)")
+            }
+        }
+        if !skipped.isEmpty { throw CloudError(message: "Couldn't sync " + skipped.joined(separator: "; ")) }
+    }
+
+    private func push(_ project: Project, modified: Date, _ client: CloudClient, _ token: String, _ userID: String) async throws {
+        let encoder = JSONEncoder()
+        do {
             // Videos first, so another device never sees a project whose files aren't there yet.
             for (i, source) in project.sources.enumerated() {
                 let key = "\(project.id.uuidString)/\(source.fileName)"
                 guard !meta.uploaded.contains(key) else { continue }
                 progressLabel = "Uploading \(project.title)" + (project.sources.count > 1 ? " (\(i + 1) of \(project.sources.count))" : "")
-                var r = try client.request("storage/v1/object/project-media/\(userID)/\(key)", method: "POST", token: token,
+                var r = try client.request("storage/v1/object/vidmate-media/\(userID)/\(key)", method: "POST", token: token,
                                            headers: ["x-upsert": "true", "Content-Type": "video/quicktime"])
                 r.timeoutInterval = 600
                 let (data, response) = try await URLSession.shared.upload(for: r, fromFile: store.url(for: source, in: project))
@@ -138,7 +151,7 @@ final class CloudSync {
             let document = try JSONSerialization.jsonObject(with: encoder.encode(doc))
             let row: [String: Any] = ["id": project.id.uuidString, "title": project.title, "document": document,
                                       "media": project.sources.map(\.fileName), "deleted": false]
-            try await client.send(client.request("rest/v1/synced_projects", method: "POST", token: token,
+            try await client.send(client.request("rest/v1/vidmate_projects", method: "POST", token: token,
                                                  headers: ["Prefer": "resolution=merge-duplicates,return=minimal"], json: [row]))
             meta.pushed[project.id] = modified
         }
@@ -148,7 +161,7 @@ final class CloudSync {
         var query = [URLQueryItem(name: "select", value: "id,deleted,updated_at,document"),
                      URLQueryItem(name: "order", value: "updated_at.asc")]
         if let last = meta.lastPull { query.append(URLQueryItem(name: "updated_at", value: "gt.\(last)")) }
-        let data = try await client.send(client.request("rest/v1/synced_projects", token: token, query: query))
+        let data = try await client.send(client.request("rest/v1/vidmate_projects", token: token, query: query))
         guard let rows = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return }
         let decoder = JSONDecoder()
         for row in rows {
@@ -176,7 +189,7 @@ final class CloudSync {
             // Fetch any videos this device doesn't have yet, then show the project.
             for (i, source) in remote.sources.enumerated() where !store.hasFile(source, in: remote) {
                 progressLabel = "Downloading \(remote.title)" + (remote.sources.count > 1 ? " (\(i + 1) of \(remote.sources.count))" : "")
-                var r = try client.request("storage/v1/object/authenticated/project-media/\(userID)/\(id.uuidString)/\(source.fileName)", token: token)
+                var r = try client.request("storage/v1/object/authenticated/vidmate-media/\(userID)/\(id.uuidString)/\(source.fileName)", token: token)
                 r.timeoutInterval = 600
                 let (file, response) = try await URLSession.shared.download(for: r)
                 try client.check(response, nil)

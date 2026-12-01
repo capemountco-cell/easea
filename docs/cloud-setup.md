@@ -1,14 +1,28 @@
 # Cloud backend for sync and quality tracking
 
 The app (`apple/Easea/Services/Cloud.swift`, `CloudSync.swift`, `QualityReporter.swift`) talks to
-Lovable Cloud directly over its REST API with the publishable key. Row-level security is what
+the backend directly over its REST API with the publishable key. Row-level security is what
 keeps each user's data private, so these policies are required, not optional.
 
-Per `AGENTS.md`, the schema is created by Lovable (not hand-written migrations). This is the
-request to send to Lovable's agent; then put the project URL and publishable key into
-`CloudConfig` in `Cloud.swift`.
+## Live setup (2026-12-01)
 
-## Request for Lovable
+Lovable Cloud couldn't be enabled (not enough credits), so the backend lives in the owner's own
+Supabase project **fillsign** (`qxicmbqqyedtggaowvrr`, org "Next", free plan), shared with that
+app, with everything prefixed `vidmate_`:
+
+- table `public.vidmate_projects`, table `public.vidmate_edit_quality`, bucket `vidmate-media`,
+  trigger function `public.vidmate_touch_updated_at`; migration `vidmate_sync_and_quality`.
+- Same columns and policies as below. Verified with two test users: owner upload, upsert, pull,
+  download and delete work; the other user can't read or overwrite; anonymous reports insert
+  but can't be read.
+- Sign-in emails use the project's default templates (shared with fillsign). The app accepts the
+  6-digit code or the pasted sign-in link. For a nicer email, add `Your code: {{ .Token }}` to the
+  Magic Link and Confirm signup templates (Authentication → Emails in the Supabase dashboard).
+- Free-plan limits: 50 MB per file (bigger videos are skipped with a message; the rest still
+  syncs), 1 GB storage, and Supabase's built-in email sender allows only a few emails per hour.
+  Upgrading the org to Pro, or adding custom SMTP, lifts these.
+
+## Original request for Lovable (kept for a later move to Lovable Cloud)
 
 Enable Lovable Cloud for this project, then set up the following. No UI changes to the website.
 
@@ -55,7 +69,7 @@ Reply with the project URL and the publishable (anon) key.
 
 ## Reading the quality data
 
-Lovable's `query_database`, for example:
+Supabase SQL (MCP `execute_sql` on project `qxicmbqqyedtggaowvrr`), for example:
 
 ```sql
 select editor, count(*) filter (where kind='cut') as cuts,
@@ -64,7 +78,7 @@ select editor, count(*) filter (where kind='cut') as cuts,
        avg((re_edits > 0)::int) filter (where kind='export') as re_edit_rate,
        count(distinct edit_id) filter (where kind='export')::float
          / nullif(count(distinct edit_id) filter (where kind='cut'), 0) as export_rate
-from edit_quality where created_at > now() - interval '7 days' group by editor;
+from vidmate_edit_quality where created_at > now() - interval '7 days' group by editor;
 ```
 
 Fewer hand edits, fewer re-edits and a higher export rate mean the automatic cut was right.

@@ -5,7 +5,7 @@ import EaseaCore
 /// the test set. Never sends video, audio, words, titles or account details: only durations and
 /// counts, tied to a random install id. Turn off in You → Help improve editing.
 ///
-/// Backend: insert-only table `edit_quality` (row-level security allows inserts, no reads).
+/// Backend: insert-only table `vidmate_edit_quality` (row-level security allows inserts, no reads).
 enum QualityReporter {
     static var isEnabled: Bool {
         get { UserDefaults.standard.object(forKey: "shareQuality") as? Bool ?? true }
@@ -51,7 +51,7 @@ enum QualityReporter {
             "captions": project.captionsEnabled,
         ]
         if let pace { row["pace"] = pace }
-        guard let request = try? client.request("rest/v1/edit_quality", method: "POST",
+        guard let request = try? client.request("rest/v1/vidmate_edit_quality", method: "POST",
                                                 headers: ["Prefer": "return=minimal"], json: row) else { return }
         Task.detached { try? await client.send(request) }
     }

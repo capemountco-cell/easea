@@ -2,13 +2,13 @@ import Foundation
 import Observation
 import Security
 
-/// The app's backend (Lovable Cloud: Postgres, auth and file storage behind one URL).
+/// The app's backend (Supabase: Postgres, auth and file storage behind one URL; see docs/cloud-setup.md).
 /// Empty = not set up yet; account and sync stay hidden until it is.
 enum CloudConfig {
-    /// Project URL, e.g. "https://abcd.supabase.co".
-    static let url = ""
-    /// Publishable (anon) key. Safe to ship: row-level security decides what each user can touch.
-    static let publishableKey = ""
+    /// Supabase project URL.
+    static let url = "https://qxicmbqqyedtggaowvrr.supabase.co"
+    /// Publishable key. Safe to ship: row-level security decides what each user can touch.
+    static let publishableKey = "sb_publishable_2DraoIRP7pOVEWa6syJeFQ_iA6qyw5M"
 
     static var isConfigured: Bool { !url.isEmpty && !publishableKey.isEmpty }
 }
@@ -32,7 +32,11 @@ struct CloudClient: Sendable {
     func request(_ path: String, method: String = "GET", token: String? = nil, query: [URLQueryItem] = [],
                  headers: [String: String] = [:], json: Any? = nil) throws -> URLRequest {
         var components = URLComponents(url: base.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
-        if !query.isEmpty { components.queryItems = query }
+        if !query.isEmpty {
+            components.queryItems = query
+            // "+" (in timestamps) would be read as a space.
+            components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        }
         var r = URLRequest(url: components.url!)
         r.httpMethod = method
         r.setValue(key, forHTTPHeaderField: "apikey")
@@ -54,6 +58,7 @@ struct CloudClient: Sendable {
 
     func check(_ response: URLResponse, _ data: Data?) throws {
         guard let http = response as? HTTPURLResponse else { throw CloudError(message: "No response from the server.") }
+        if http.statusCode == 413 { throw CloudError(message: "this video is larger than the storage plan allows.") }
         guard (200..<300).contains(http.statusCode) else {
             let body = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
             let text = (body?["msg"] ?? body?["message"] ?? body?["error_description"] ?? body?["error"]) as? String
@@ -98,10 +103,16 @@ final class CloudAccount {
         phase = .codeSent(email: email)
     }
 
+    /// `code`: the 6-digit code from the email, or the sign-in link copied from it.
     func verify(code: String) async throws {
         guard let client, case .codeSent(let email) = phase else { return }
-        let data = try await client.send(client.request("auth/v1/verify", method: "POST",
-                                                        json: ["type": "email", "email": email, "token": code.trimmingCharacters(in: .whitespaces)]))
+        let input = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        var body: [String: Any] = ["type": "email", "email": email, "token": input]
+        if let link = URLComponents(string: input), let hash = link.queryItems?.first(where: { $0.name == "token" })?.value {
+            // The link carries a hashed token instead of the code.
+            body = ["type": link.queryItems?.first(where: { $0.name == "type" })?.value ?? "email", "token_hash": hash]
+        }
+        let data = try await client.send(client.request("auth/v1/verify", method: "POST", json: body))
         session = try Self.parseSession(data, email: email)
         phase = .signedIn(email: email)
     }
