@@ -1,7 +1,8 @@
 # Self-improvement loop for the automatic editor
 
-A scheduled cloud session runs this procedure once a day: it reads this file, makes one
-measured improvement to the editor, and either merges it or records why not. The owner set the
+A scheduled cloud session runs this procedure every hour: it reads this file, makes one
+measured improvement to the editor, and either merges it or records why not. Keep going until
+every metric is at 100%; when one is maxed, move to the next weakest. The owner set the
 standing rules below; follow them exactly. Anything not covered here, stop and report instead of
 guessing.
 
@@ -19,6 +20,10 @@ without overfitting. Metrics and sets are described in `tools/benchmark/SOURCES.
 
 ## One cycle
 
+0. **Don't collide with another run.** If an open PR from an earlier run exists (head branch
+   `claude/self-improve-*`), don't start a new change: finish that one (read its CI, then merge
+   or close it by the rules below and log it), then stop. If its CI is still running, stop and
+   leave it for the next hour's run.
 1. **Start from the latest `main`.** Read `docs/improvement-log.md`: don't retry an idea it
    lists as failed unless you have a new reason, and say what the reason is.
 2. **Get the current scores.** Download the newest `benchmark-results` artifact from the
