@@ -34,9 +34,16 @@ def phase_shift(a, b):
     R = A * np.conj(B); R /= np.abs(R) + 1e-9
     r = np.abs(np.fft.ifft2(R))
     y, x = np.unravel_index(np.argmax(r), r.shape)
-    if y > a.shape[0] // 2: y -= a.shape[0]
-    if x > a.shape[1] // 2: x -= a.shape[1]
-    return float(x), float(y), float(r.max())
+    h, w = r.shape
+    # Sub-pixel peak (parabola through neighbours), so slow drifts aren't rounded to zero.
+    def refine(c0, cm, cp):
+        d = cm - 2*c0 + cp
+        return 0.0 if abs(d) < 1e-12 else 0.5 * (cm - cp) / d
+    fx = x + refine(r[y, x], r[y, (x-1) % w], r[y, (x+1) % w])
+    fy = y + refine(r[y, x], r[(y-1) % h, x], r[(y+1) % h, x])
+    if fy > h / 2: fy -= h
+    if fx > w / 2: fx -= w
+    return float(fx), float(fy), float(r.max())
 
 def scale_change(a, b):
     """Zoom between frames from the radial energy profile of their spectra (1.0 = none)."""
@@ -48,7 +55,7 @@ def scale_change(a, b):
         return np.log1p(p[2:min(h, w) // 2])
     pa, pb = profile(a), profile(b)
     best, bs = 1.0, 1e18
-    for s in np.linspace(0.97, 1.03, 25):
+    for s in np.linspace(0.96, 1.04, 81):
         idx = np.arange(len(pa)) * s
         ok = idx < len(pb) - 1
         e = np.mean((np.interp(idx[ok], np.arange(len(pb)), pb) - pa[ok]) ** 2)
@@ -62,11 +69,13 @@ def analyze_video(path):
     changed = np.array([0] + [(np.abs(g[i] - g[i - 1]) > 8).mean() for i in range(1, n)])
     # Hard cuts: a big change that isn't explained by a shift.
     cuts = []
-    motion = []   # per-frame on-screen camera speed (px per frame at output width) and zoom rate
+    motion = []   # camera speed: shift over a 4-frame stride, per frame (sub-pixel)
+    STRIDE = 4
     for i in range(1, n):
-        dx, dy, conf = phase_shift(g[i - 1], g[i])
-        if diff[i] > 25 and conf < 0.25: cuts.append(i / fps)
-        motion.append((dx, dy, conf))
+        if diff[i] > 25 and phase_shift(g[i - 1], g[i])[2] < 0.25: cuts.append(i / fps)
+        j = max(0, i - STRIDE)
+        dx, dy, conf = phase_shift(g[j], g[i])
+        motion.append((dx / (i - j), dy / (i - j), conf))
     shots = np.diff([0.0] + cuts + [info["duration"]])
     m = np.array(motion)
     scale = info["width"] / g.shape[2]
@@ -74,8 +83,9 @@ def analyze_video(path):
     valid = m[:, 2] > 0.15
     jerk = np.abs(np.diff(speed))
     # Zoom rate, sampled every 3rd frame for speed.
-    zoom = np.array([scale_change(g[i - 1], g[i]) for i in range(3, n, 3)])
-    zoom_rate = np.abs(np.log(zoom)) * fps / 3     # log-scale change per second
+    ZS = 6   # zoom between frames 6 apart, sampled every 3rd frame
+    zoom = np.array([scale_change(g[i - ZS], g[i]) for i in range(ZS, n, 3)])
+    zoom_rate = np.abs(np.log(zoom)) * fps / ZS     # log-scale change per second
     frozen = changed < 0.0005
     # Judder: a frozen frame squeezed between moving ones.
     judder = sum(1 for i in range(1, n - 1) if frozen[i] and not frozen[i - 1] and not frozen[i + 1] and changed[i - 1] > 0.01)
@@ -85,8 +95,10 @@ def analyze_video(path):
         "shot_median_s": float(np.median(shots)), "shot_min_s": float(shots.min()),
         "frozen_share": float(frozen.mean()),
         "longest_freeze_s": float(max((len(x) for x in "".join("1" if f else "0" for f in frozen).split("0")), default=0) / fps),
-        "camera_speed_p95_px_s": float(np.percentile(speed[valid], 95) * fps) if valid.any() else 0.0,
-        "camera_jerk_p99_px_s2": float(np.percentile(jerk, 99) * fps * fps) if len(jerk) else 0.0,
+        # Speeds as screen widths per second, so landscape and vertical videos compare fairly.
+        "camera_speed_p95_w_s": float(np.percentile(speed[valid], 95) * fps / info["width"]) if valid.any() else 0.0,
+        "camera_jerk_p99_w_s2": float(np.percentile(jerk, 99) * fps * fps / info["width"]) if len(jerk) else 0.0,
+        "moving_camera_share": float((speed[valid] * fps / info["width"] > 0.02).mean()) if valid.any() else 0.0,
         "zoom_rate_p95_per_s": float(np.percentile(zoom_rate, 95)) if len(zoom_rate) else 0.0,
         "judder_frames_per_min": judder / info["duration"] * 60,
     }
@@ -120,7 +132,7 @@ def main():
         r.update(analyze_audio(a.video, r["duration"]) if not a.no_speech else {})
     failures = []
     if a.targets:
-        for k, (lo, hi) in json.load(open(a.targets)).items():
+        for k, (lo, hi) in ((k, v) for k, v in json.load(open(a.targets)).items() if not k.startswith("_")):
             if k in r and not (lo <= r[k] <= hi): failures.append(f"{k}={r[k]:.3g} outside {lo}–{hi}")
     r["failures"] = failures
     if a.json: json.dump(r, open(a.json, "w"), indent=1)

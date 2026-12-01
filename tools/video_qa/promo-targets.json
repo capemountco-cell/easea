@@ -1,0 +1,13 @@
+{
+  "_source": "Measured 2026-12-01 from Things 3 'Meet the all-new Things', Linear 'Cursor x Linear' and Reflect's launch film (picture), and Linear Mobile (voice and music level). Official product-page videos, measured locally; only these numbers are kept. Ranges are the references' spread with a little margin.",
+  "longest_freeze_s": [0, 2.0],
+  "frozen_share": [0, 0.55],
+  "camera_speed_p95_w_s": [0, 0.3],
+  "moving_camera_share": [0.1, 0.5],
+  "camera_jerk_p99_w_s2": [0, 60],
+  "judder_frames_per_min": [0, 6],
+  "lufs": [-16.5, -13.5],
+  "true_peak_db": [-60, -1.0],
+  "longest_no_speech_s": [0, 7],
+  "words_per_min": [110, 200]
+}
