@@ -31,8 +31,15 @@ enum MotionAnalyzer {
 
         var previous: [UInt8]?
         var values: [Float] = []
+        // The reader hands over every frame whatever the composition's frame rate, so sample by
+        // timestamp: one frame per 1/15 s, matching `frameDuration`.
+        let step = 1 / Double(sampleRate)
+        var nextTime = 0.0
         while let buffer = output.copyNextSampleBuffer() {
             try Task.checkCancellation()
+            let time = CMSampleBufferGetPresentationTimeStamp(buffer).seconds
+            if time.isFinite, time + step * 0.25 < nextTime { continue }
+            nextTime += step
             guard let pixels = CMSampleBufferGetImageBuffer(buffer) else { continue }
             let luma = lumaPlane(pixels)
             if let previous, previous.count == luma.count, !luma.isEmpty {
