@@ -10,7 +10,7 @@ enum TranscriberError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notAuthorized: "Speech recognition is turned off. Turn it on in Settings so Easea can find your best takes."
+        case .notAuthorized: "Speech recognition is turned off. Turn it on in Settings so Vidmate can find your best takes."
         case .unavailable: "Speech recognition isn't available for your language on this device."
         case .failed(let m): "Transcription failed: \(m)"
         }

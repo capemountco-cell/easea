@@ -1,4 +1,6 @@
-# Easea
+# Vidmate
+
+Automatic video editor for iPhone and Mac (code name Easea: the Xcode project, Swift modules and folders keep that name).
 
 AI video editor: record or import talking-to-camera videos and get the first cut made for you.
 

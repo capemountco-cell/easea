@@ -54,7 +54,7 @@ enum PhotoLibrary {
     static func save(videoAt url: URL) async throws {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
-            throw CocoaError(.fileWriteNoPermission, userInfo: [NSLocalizedDescriptionKey: "Allow Easea to add to Photos in Settings to save your videos."])
+            throw CocoaError(.fileWriteNoPermission, userInfo: [NSLocalizedDescriptionKey: "Allow Vidmate to add to Photos in Settings to save your videos."])
         }
         try await PHPhotoLibrary.shared().performChanges {
             let request = PHAssetCreationRequest.forAsset()

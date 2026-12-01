@@ -73,4 +73,4 @@ one into dev, and note it in the log.
 
 End with a short summary for the owner: what was tried, scores before → after on all three sets,
 and whether it merged. If a new app build came out of a merged change, say which CI run has the
-`Easea-ipa` and `Easea-dmg` artifacts.
+`Vidmate-ipa` and `Vidmate-dmg` artifacts.

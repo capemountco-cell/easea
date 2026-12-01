@@ -1,7 +1,7 @@
 name: iOS build
 
-# Builds an unsigned Easea.ipa (sign it with Sideloadly or AltStore), an ad-hoc signed Mac app
-# as Easea.dmg, and runs the engine and video tests.
+# Builds an unsigned Vidmate.ipa (sign it with Sideloadly or AltStore), an ad-hoc signed Mac app
+# as Vidmate.dmg, and runs the engine and video tests.
 on:
   push:
     paths:
@@ -53,20 +53,20 @@ jobs:
             -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             | tee build-ios.log | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
-          test -d build/Build/Products/Release-iphoneos/Easea.app
+          test -d build/Build/Products/Release-iphoneos/Vidmate.app
 
       - name: Package IPA
         working-directory: apple
         run: |
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/Easea.app Payload/
-          zip -qry Easea.ipa Payload
-          ls -lh Easea.ipa
+          cp -R build/Build/Products/Release-iphoneos/Vidmate.app Payload/
+          zip -qry Vidmate.ipa Payload
+          ls -lh Vidmate.ipa
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Easea-ipa
-          path: apple/Easea.ipa
+          name: Vidmate-ipa
+          path: apple/Vidmate.ipa
           if-no-files-found: error
 
       - name: Build Mac app (Release, ad-hoc signed)
@@ -79,22 +79,22 @@ jobs:
             -destination 'generic/platform=macOS' -derivedDataPath build-mac \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
             | tee build-mac.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
-          test -d build-mac/Build/Products/Release/Easea.app
-          codesign --verify --deep --strict build-mac/Build/Products/Release/Easea.app && echo "signature ok"
+          test -d build-mac/Build/Products/Release/Vidmate.app
+          codesign --verify --deep --strict build-mac/Build/Products/Release/Vidmate.app && echo "signature ok"
 
       - name: Package DMG
         working-directory: apple
         run: |
           mkdir -p dmg
-          cp -R build-mac/Build/Products/Release/Easea.app dmg/
+          cp -R build-mac/Build/Products/Release/Vidmate.app dmg/
           ln -s /Applications dmg/Applications
-          hdiutil create -volname Easea -srcfolder dmg -ov -format UDZO Easea.dmg
-          ls -lh Easea.dmg
+          hdiutil create -volname Vidmate -srcfolder dmg -ov -format UDZO Vidmate.dmg
+          ls -lh Vidmate.dmg
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Easea-dmg
-          path: apple/Easea.dmg
+          name: Vidmate-dmg
+          path: apple/Vidmate.dmg
           if-no-files-found: error
 
       - name: Upload build log on failure
