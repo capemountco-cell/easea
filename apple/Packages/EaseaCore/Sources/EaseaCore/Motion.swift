@@ -1,8 +1,9 @@
 import Foundation
 
-/// How much the picture changes over time: mean absolute luma difference (0–255) between
-/// consecutive sampled frames of a small grayscale copy. Measured only for videos without
-/// speech (screen recordings, app demos, B-roll), where it decides what to cut.
+/// How much the picture changes over time: for each sampled frame of a small grayscale copy, how many
+/// pixels per 10,000 clearly changed since the previous one. Counting changed pixels (rather than
+/// averaging the difference) keeps small actions, like a cursor or a highlight, from reading as frozen.
+/// Measured only for videos without speech (screen recordings, app demos, B-roll).
 public struct Motion: Codable, Hashable, Sendable {
     public var frameDuration: Double
     public var values: [Float]
@@ -14,8 +15,8 @@ public struct Motion: Codable, Hashable, Sendable {
 
     public var duration: Double { Double(values.count) * frameDuration }
 
-    /// Below this the frame is frozen: only compression noise changes.
-    public static let stillLevel: Float = 0.6
+    /// Below this (about one pixel in 10,000) the frame is frozen.
+    public static let stillLevel: Float = 1.0
 }
 
 /// Tightens silent footage by shortening stretches where nothing moves, the way the speech

@@ -43,9 +43,11 @@ enum MotionAnalyzer {
             guard let pixels = CMSampleBufferGetImageBuffer(buffer) else { continue }
             let luma = lumaPlane(pixels)
             if let previous, previous.count == luma.count, !luma.isEmpty {
-                var sum = 0
-                for k in luma.indices { sum += abs(Int(luma[k]) - Int(previous[k])) }
-                values.append(Float(sum) / Float(luma.count))
+                // Share of the picture that clearly changed. Counting changed pixels (not averaging
+                // the difference) catches small actions: a cursor, a highlight, a menu opening.
+                var changed = 0
+                for k in luma.indices where abs(Int(luma[k]) - Int(previous[k])) > 6 { changed += 1 }
+                values.append(Float(changed) * 10_000 / Float(luma.count))
             } else {
                 values.append(previous == nil ? 0 : Motion.stillLevel * 10)
             }

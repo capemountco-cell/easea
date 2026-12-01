@@ -38,6 +38,13 @@ final class StillTrimmerTests: XCTestCase {
         XCTAssertEqual(AutoCutEngine().makeCut(sources: [source]).0.clips.count, 0)
     }
 
+    func testSmallActionsAreNotFrozen() {
+        // A cursor moving changes a few pixels per 10,000: still motion, never trimmed.
+        let m = Motion(frameDuration: 0.1, values: Array(repeating: 0, count: 10) + Array(repeating: 3, count: 40) + Array(repeating: 0, count: 10))
+        let kept = StillTrimmer.keepRanges(m, hold: 0.5).reduce(0) { $0 + $1.upperBound - $1.lowerBound }
+        XCTAssertGreaterThanOrEqual(kept, 4.0, "the 4 s of cursor movement stays")
+    }
+
     func testSpeechTakesPriorityOverMotion() {
         var source = SourceAnalysis(duration: 3, words: [Word(text: "hello", start: 0.5, end: 0.9), Word(text: "there", start: 1.0, end: 1.4)])
         source.motion = motion(String(repeating: "s", count: 30))
