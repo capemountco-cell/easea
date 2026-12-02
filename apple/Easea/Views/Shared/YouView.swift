@@ -97,6 +97,9 @@ struct YouView: View {
                 }
             }
             .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            .background(Theme.background)
+            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 90) }
             .navigationTitle("You")
             .task {
                 let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus

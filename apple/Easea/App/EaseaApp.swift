@@ -8,6 +8,7 @@ struct EaseaApp: App {
     @State private var settings: AppSettings
     @State private var queue: CutQueue
     @State private var router = Router()
+    @State private var library = VideoLibrary()
     @State private var account: CloudAccount
     @State private var sync: CloudSync
     @Environment(\.scenePhase) private var scenePhase
@@ -33,6 +34,9 @@ struct EaseaApp: App {
                 .environment(queue)
                 .environment(router)
                 .environment(account)
+                .environment(library)
+                .preferredColorScheme(.dark)
+                .tint(.white)
                 .environment(sync)
                 .onAppear {
                     Self.notificationRouter.onOpenProject = { router.open($0) }
@@ -51,35 +55,73 @@ struct EaseaApp: App {
     }
 }
 
-/// App-wide navigation state, so notifications can deep-link to a cut.
+/// App-wide navigation state, so notifications can deep-link to an edit.
 @MainActor
 @Observable
 final class Router {
-    enum Tab: Hashable { case create, cuts, you }
-    var tab: Tab = .create
-    var cutsPath: [UUID] = []
+    enum Tab: Hashable { case library, search, you }
+    var tab: Tab = .library
+    var libraryPath: [LibraryRoute] = []
 
     func open(_ projectID: UUID) {
-        tab = .cuts
-        cutsPath = [projectID]
+        tab = .library
+        libraryPath = [.edit(projectID)]
     }
 }
 
+/// Library first, with a floating Library / Search / You bar.
 struct RootView: View {
     @Environment(Router.self) private var router
 
     var body: some View {
-        @Bindable var router = router
-        TabView(selection: $router.tab) {
-            CreateView()
-                .tabItem { Label("Create", systemImage: "camera.fill") }
-                .tag(Router.Tab.create)
-            CutsView()
-                .tabItem { Label("Cuts", systemImage: "square.stack.fill") }
-                .tag(Router.Tab.cuts)
-            YouView()
-                .tabItem { Label("You", systemImage: "person.fill") }
-                .tag(Router.Tab.you)
+        ZStack(alignment: .bottom) {
+            Group {
+                switch router.tab {
+                case .library: LibraryView()
+                case .search: SearchView()
+                case .you: YouView()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if router.tab != .library || router.libraryPath.isEmpty {
+                TabBar()
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 8)
+            }
         }
+        .background(Color.black.ignoresSafeArea())
+    }
+}
+
+private struct TabBar: View {
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        HStack {
+            item(.library, "Library", "square.grid.2x2")
+            item(.search, "Search", "magnifyingglass")
+            item(.you, "You", "person")
+        }
+        .padding(.horizontal, 8)
+        .frame(height: 68)
+        .background(Color(white: 0.05).opacity(0.92), in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.09)))
+        .shadow(color: .black.opacity(0.8), radius: 30, y: -10)
+    }
+
+    private func item(_ tab: Router.Tab, _ title: String, _ icon: String) -> some View {
+        let selected = router.tab == tab
+        return Button { router.tab = tab } label: {
+            VStack(spacing: 3) {
+                Image(systemName: icon).font(.system(size: 20, weight: .semibold))
+                Text(title).font(.system(size: 12, weight: selected ? .semibold : .medium))
+            }
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(selected ? Color.white.opacity(0.1) : .clear, in: Capsule())
+            .foregroundStyle(selected ? Color.white : Theme.secondary)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

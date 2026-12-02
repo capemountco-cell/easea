@@ -41,10 +41,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Vidmate
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.video
-        INFOPLIST_KEY_NSCameraUsageDescription: Vidmate records your videos so it can edit them for you.
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: Vidmate records your voice so it can find your best takes.
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Vidmate transcribes your recordings on this device to find retakes, rambling and dead air.
-        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Vidmate imports videos you choose from your library.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Vidmate shows your videos, newest first, so you can pick ones to edit.
         INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: Vidmate saves your finished edits to Photos.
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait

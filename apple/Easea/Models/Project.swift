@@ -178,6 +178,8 @@ struct Project: Codable, Hashable, Identifiable {
     var createdAt = Date()
     var folder: String?
     var sources: [SourceMedia] = []
+    /// The Photos library video this edit was made from.
+    var photoAssetID: String?
 
     var status: CutStatus = .draft
     var progress: Double = 0
