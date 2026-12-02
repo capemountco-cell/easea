@@ -132,6 +132,23 @@ enum ExportPlatform: String, Codable, CaseIterable, Identifiable {
     var summary: String { "\(frame.label) · \(resolution.rawValue) · H.264" }
 }
 
+/// How footage fills a frame of a different shape.
+enum FillMode: String, Codable, CaseIterable, Identifiable {
+    /// Whole video for screen recordings and graphics (flat-coloured edges), crop for camera footage.
+    case auto
+    case crop
+    /// Never crop; leftover space takes the video's own edge colour.
+    case whole
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .auto: "Auto"
+        case .crop: "Crop"
+        case .whole: "Whole video"
+        }
+    }
+}
+
 struct ExportSettings: Codable, Hashable {
     var resolution: ExportResolution = .hd1080
     var hevc = true
@@ -142,6 +159,8 @@ struct ExportSettings: Codable, Hashable {
     /// Where the crop sits when the footage doesn't match the frame (0 = left/top, 1 = right/bottom).
     var focusX: Double?
     var focusY: Double?
+    /// nil = auto.
+    var fill: FillMode?
 
     var shape: FrameShape { frame ?? .original }
 

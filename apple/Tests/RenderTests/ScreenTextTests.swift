@@ -61,6 +61,35 @@ final class ScreenTextRenderTests: XCTestCase {
         CGImageDestinationFinalize(dest)
     }
 
+    func testWholeVideoFillsWithItsOwnBackground() async throws {
+        // A 4:5 screen-style video (flat light grey) exported 16:9: shown whole, sides in the same grey.
+        let url = try await captionVideo("Keep only issues like this")
+        var p = Project(title: "Fit")
+        p.sources = [SourceMedia(fileName: "x.mov", duration: 3)]
+        p.analyses = [SourceAnalysis(duration: 3, words: [])]
+        p.edl = EditDecisionList(clips: [Clip(sourceIndex: 0, start: 0, end: 3)])
+        p.exportSettings.apply(.youtube)                    // fill is auto: flat edges, so whole video
+        TextSharpening.isEnabled = false
+        let out = try await Exporter.export(project: p, sourceURLs: [url]) { _ in }
+        temp.append(out)
+        let frame = try await AVAssetImageGenerator(asset: AVURLAsset(url: out)).image(at: CMTime(seconds: 1, preferredTimescale: 600)).image
+        Self.save(frame, as: "whole-video-fill.png")
+        XCTAssertGreaterThan(frame.width, frame.height, "16:9")
+        let w = frame.width, h = frame.height
+        var px = [UInt8](repeating: 0, count: w * h * 4)
+        let ctx = try XCTUnwrap(CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                          space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        ctx.draw(frame, in: CGRect(x: 0, y: 0, width: w, height: h))
+        for (x, y) in [(4, h / 2), (w - 5, h / 2), (4, 4)] {     // left and right fill, corner
+            let i = (y * w + x) * 4
+            let lum = 0.299 * Double(px[i]) + 0.587 * Double(px[i + 1]) + 0.114 * Double(px[i + 2])
+            XCTAssertGreaterThan(lum, 200, "fill at (\(x),\(y)) is the video's light background, not black")
+        }
+        // And the caption is whole (not cropped off the sides).
+        let found = try ScreenTextAnalyzer.recognize(frame, at: 1).map { $0.text.lowercased() }
+        XCTAssertTrue(found.contains { $0.contains("issues like this") }, "\(found)")
+    }
+
     func testFindsPlainCaption() async throws {
         let url = try await captionVideo("Mark one email as spam")
         let blocks = try await ScreenTextAnalyzer.blocks(in: url, duration: 3)

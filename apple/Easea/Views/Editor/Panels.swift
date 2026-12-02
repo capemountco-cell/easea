@@ -165,13 +165,27 @@ struct ExportPanel: View {
             }
             .pickerStyle(.segmented)
             if settings.shape != .original {
+                Picker("Fill frame", selection: Binding(
+                    get: { settings.fill ?? .auto },
+                    set: { project.exportSettings.fill = $0 == .auto ? nil : $0 })) {
+                    ForEach(FillMode.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+            }
+            if settings.shape != .original && settings.fill != .whole {
                 LabeledContent("Side to side") {
                     Slider(value: Binding(get: { settings.focusX ?? 0.5 }, set: { project.exportSettings.focusX = $0 }), in: 0...1)
                 }
                 LabeledContent("Up and down") {
                     Slider(value: Binding(get: { settings.focusY ?? 0.4 }, set: { project.exportSettings.focusY = $0 }), in: 0...1)
                 }
-                Text("Your footage is cropped to fill the frame. Move the crop to keep yourself in shot.")
+                Text(settings.fill == .crop
+                     ? "Your footage is cropped to fill the frame. Move the crop to keep yourself in shot."
+                     : "Screen recordings and graphics are shown whole, with the space around them in your video's own background colour; camera footage is cropped. Move the crop to keep yourself in shot.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            if settings.shape != .original && settings.fill == .whole {
+                Text("The whole video is shown; the space around it takes your video's own background colour.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
 

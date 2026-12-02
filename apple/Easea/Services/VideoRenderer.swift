@@ -71,7 +71,13 @@ enum VideoRenderer {
         let natural = CGSize(width: abs(rotated.width).rounded(), height: abs(rotated.height).rounded())
         let settings = project.exportSettings
         let renderSize = outputSize(source: natural, shape: settings.shape)
-        let cropping = settings.shape != .original
+        // Each source's own edge colour (and whether its edges are flat, like a screen recording),
+        // used to fill any space the footage doesn't cover.
+        var edges: [EdgeColor?] = []
+        for src in sources { edges.append(await edgeColor(of: src.asset, at: src.duration / 2)) }
+        let flat = edges.compactMap { $0 }.allSatisfy(\.flat) && edges.contains { $0 != nil }
+        let fill = settings.fill ?? .auto
+        let cropping = settings.shape != .original && (fill == .crop || (fill == .auto && !flat))
         let focus = CGPoint(x: settings.focusX ?? 0.5, y: settings.focusY ?? 0.4)
 
         let composition = AVMutableComposition()
@@ -137,15 +143,27 @@ enum VideoRenderer {
         guard cursor > .zero else {
             throw CocoaError(.fileReadCorruptFile, userInfo: [NSLocalizedDescriptionKey: "This video couldn't be loaded."])
         }
-        let instruction = AVMutableVideoCompositionInstruction()
-        // Must cover the whole composition, or playback and export fail.
-        instruction.timeRange = CMTimeRange(start: .zero, duration: max(cursor, composition.duration))
-        instruction.layerInstructions = [layer]
+        // One instruction per clip, so space the footage doesn't cover takes that clip's own edge colour
+        // (flat edges) or black (camera footage). Together they must cover the whole composition.
+        var instructions: [AVMutableVideoCompositionInstruction] = []
+        var t = CMTime.zero
+        let total = max(cursor, composition.duration)
+        for (i, clip) in edl.clips.enumerated() {
+            let duration = CMTime(seconds: clip.duration, preferredTimescale: timescale)
+            let end = i == edl.clips.count - 1 ? total : min(total, t + duration)
+            guard end > t else { continue }
+            let instruction = AVMutableVideoCompositionInstruction()
+            instruction.timeRange = CMTimeRange(start: t, end: end)
+            instruction.layerInstructions = [layer]
+            if let edge = edges[clip.sourceIndex], edge.flat { instruction.backgroundColor = edge.color }
+            instructions.append(instruction)
+            t = end
+        }
 
         let videoComposition = AVMutableVideoComposition()
         videoComposition.renderSize = renderSize
         videoComposition.frameDuration = CMTime(value: 1, timescale: CMTimeScale(first.fps.rounded()))
-        videoComposition.instructions = [instruction]
+        videoComposition.instructions = instructions
 
         // Silent footage (screen recordings, B-roll) leaves the audio tracks empty, and an empty track
         // makes export fail ("operation not supported for this media"): remove them.
@@ -193,6 +211,36 @@ enum VideoRenderer {
         return CGAffineTransform(translationX: -cx, y: -cy)
             .concatenating(CGAffineTransform(scaleX: scale, y: scale))
             .concatenating(CGAffineTransform(translationX: cx, y: cy))
+    }
+
+    struct EdgeColor { var color: CGColor; var flat: Bool }
+
+    /// Median colour of a frame's outer border, and whether that border is one flat colour
+    /// (screen recordings, slides, app demos) rather than camera footage.
+    static func edgeColor(of asset: AVURLAsset, at time: Double) async -> EdgeColor? {
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 320, height: 320)
+        guard let image = try? await generator.image(at: CMTime(seconds: max(0, time), preferredTimescale: 600)).image else { return nil }
+        let w = image.width, h = image.height
+        guard w > 8, h > 8 else { return nil }
+        var px = [UInt8](repeating: 0, count: w * h * 4)
+        guard let ctx = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                  space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        let band = max(2, min(w, h) / 25)
+        var r: [Double] = [], g: [Double] = [], b: [Double] = []
+        for y in 0..<h { for x in 0..<w where x < band || x >= w - band || y < band || y >= h - band {
+            let i = (y * w + x) * 4
+            r.append(Double(px[i])); g.append(Double(px[i + 1])); b.append(Double(px[i + 2]))
+        } }
+        func median(_ v: [Double]) -> Double { v.sorted()[v.count / 2] }
+        let (mr, mg, mb) = (median(r), median(g), median(b))
+        let lum = zip(zip(r, g), b).map { 0.299 * $0.0 + 0.587 * $0.1 + 0.114 * $1 }
+        let mean = lum.reduce(0, +) / Double(lum.count)
+        let spread = (lum.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(lum.count)).squareRoot()
+        return EdgeColor(color: CGColor(srgbRed: mr / 255, green: mg / 255, blue: mb / 255, alpha: 1), flat: spread < 8)
     }
 
     /// Output size for a frame shape: the footage's short side is kept, so no detail is thrown away
