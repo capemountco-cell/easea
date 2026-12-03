@@ -137,6 +137,51 @@ final class VideoRendererTests: XCTestCase {
     }
 
     @MainActor
+    func testReframesToChosenShape() async throws {
+        let url = try await makeSourceVideo()
+        let fileDuration = try await AVURLAsset(url: url).load(.duration).seconds
+        var p = project(clips: phoneLikeClips(fileDuration: fileDuration), sourceDuration: fileDuration, overlap: false)
+        // Portrait 180×320 footage: short side 180 is kept.
+        p.exportSettings.apply(.youtube)
+        var plan = try await VideoRenderer.makePlan(project: p, sourceURLs: [url])
+        XCTAssertEqual(plan.renderSize, CGSize(width: 320, height: 180), "16:9")
+        p.exportSettings.frame = .square
+        plan = try await VideoRenderer.makePlan(project: p, sourceURLs: [url])
+        XCTAssertEqual(plan.renderSize, CGSize(width: 180, height: 180), "1:1")
+        // Exports at the new shape with captions burned in.
+        let out = try await Exporter.export(project: p, sourceURLs: [url]) { _ in }
+        let track = try await AVURLAsset(url: out).loadTracks(withMediaType: .video).first
+        let size = try await track?.load(.naturalSize)
+        XCTAssertEqual(size.map { $0.width / $0.height } ?? 0, 1, accuracy: 0.02)
+    }
+
+    func testMeasuresMotion() async throws {
+        // The test video changes brightness every frame: always moving.
+        let url = try await makeSourceVideo()
+        let measured = try await MotionAnalyzer.motion(of: url)
+        let motion = try XCTUnwrap(measured)
+        XCTAssertEqual(motion.frameDuration, 1.0 / 15, accuracy: 1e-6)
+        XCTAssertEqual(motion.duration, 2.0, accuracy: 0.2)
+        let moving = motion.values.dropFirst().filter { $0 >= Motion.stillLevel }.count
+        XCTAssertGreaterThan(Double(moving) / Double(max(1, motion.values.count - 1)), 0.9)
+    }
+
+    func testFillTransformCoversFrame() {
+        // Landscape 1920×1080 into vertical 1080×1920: height fills, sides are cropped.
+        let render = CGSize(width: 1080, height: 1920)
+        let t = VideoRenderer.fillTransform(.identity, natural: CGSize(width: 1920, height: 1080), into: render, focus: CGPoint(x: 0.5, y: 0.5))
+        let r = CGRect(x: 0, y: 0, width: 1920, height: 1080).applying(t)
+        XCTAssertEqual(r.height, 1920, accuracy: 0.5)
+        XCTAssertLessThanOrEqual(r.minX, 0)
+        XCTAssertGreaterThanOrEqual(r.maxX, 1080)
+        XCTAssertEqual(r.midX, 540, accuracy: 0.5, "centred")
+        let left = CGRect(x: 0, y: 0, width: 1920, height: 1080)
+            .applying(VideoRenderer.fillTransform(.identity, natural: CGSize(width: 1920, height: 1080), into: render, focus: .zero))
+        XCTAssertEqual(left.minX, 0, accuracy: 0.5, "focus 0 shows the left edge")
+        XCTAssertEqual(VideoRenderer.outputSize(source: CGSize(width: 1920, height: 1080), shape: .vertical), CGSize(width: 1080, height: 1920))
+        XCTAssertEqual(VideoRenderer.outputSize(source: CGSize(width: 1080, height: 1920), shape: .portrait), CGSize(width: 1080, height: 1350))
+    }
+
     func testPreviewBecomesReadyToPlay() async throws {
         let url = try await makeSourceVideo()
         let fileDuration = try await AVURLAsset(url: url).load(.duration).seconds

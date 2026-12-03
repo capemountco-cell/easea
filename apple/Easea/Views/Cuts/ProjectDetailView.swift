@@ -31,43 +31,65 @@ struct ProcessingView: View {
     @Environment(CutQueue.self) private var queue
     let project: Project
 
+    @Environment(Router.self) private var router
+
     var body: some View {
-        VStack(spacing: 18) {
-            VStack(spacing: 6) {
-                Text("Cutting").font(.title2.weight(.bold))
-                Text("You're free to go. We'll tell you when it's ready.")
-                    .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        VStack(spacing: 0) {
+            Text("Cutting your video").font(.system(size: 22, weight: .medium)).multilineTextAlignment(.center)
+            Text("Retakes, filler words and dead air are coming out. You're free to go; we'll let you know when it's ready.")
+                .font(.system(size: 15)).lineSpacing(3).foregroundStyle(Theme.tertiary)
+                .multilineTextAlignment(.center).frame(maxWidth: 300)
+                .padding(.top, 14)
+
+            ZStack {
+                Circle().stroke(Color.white.opacity(0.09), lineWidth: 10)
+                Circle().trim(from: 0, to: max(0.02, project.progress))
+                    .stroke(Theme.blue, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                ThumbnailView(url: project.sources.first.map { store.url(for: $0, in: project) })
+                    .frame(width: 120, height: 160)
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .shadow(color: .black.opacity(0.6), radius: 30, y: 20)
             }
-            .padding(.top, 24)
+            .frame(width: 236, height: 236)
+            .padding(.top, 48)
+            .accessibilityHidden(true)
 
-            ThumbnailView(url: project.sources.first.map { store.url(for: $0, in: project) })
-                .aspectRatio(9 / 16, contentMode: .fit)
-                .frame(maxHeight: 380)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.brand, lineWidth: 3))
-                .overlay {
-                    ZStack {
-                        Color.black.opacity(0.25)
-                        Text(project.status == .queued ? "Queued" : "\(Int(project.progress * 100))%")
-                            .font(.system(size: 40, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .contentTransition(.numericText())
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                }
+            VStack(spacing: 6) {
+                (Text(project.status == .queued ? "0" : "\(Int(project.progress * 100))").font(.system(size: 52, weight: .ultraLight))
+                 + Text("%").font(.system(size: 22, weight: .light)))
+                    .contentTransition(.numericText())
+                Text(statusLine.uppercased()).font(.system(size: 12, weight: .semibold)).tracking(1.6).foregroundStyle(Theme.blue)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(.top, 26)
+            .accessibilityElement(children: .combine)
 
-            Text(project.progressLabel).font(.footnote).foregroundStyle(.secondary)
-            Spacer()
-            Button("Stop") { queue.cancel(project.id) }
-                .buttonStyle(.bordered)
-                .padding(.bottom, 24)
+            Spacer(minLength: 24)
+            VStack(spacing: 4) {
+                Button("Back to library") { router.libraryPath = [] }
+                    .buttonStyle(PrimaryButtonStyle())
+                Button("Stop cutting") { queue.cancel(project.id) }
+                    .font(.system(size: 15)).foregroundStyle(Theme.tertiary)
+                    .frame(maxWidth: .infinity, minHeight: 48).buttonStyle(.plain)
+            }
         }
-        .padding(.horizontal)
-        .frame(maxWidth: .infinity)
-        .background(Theme.background)
-        .navigationTitle(project.title)
-        .inlineTitle()
+        .padding(.horizontal, 24).padding(.top, 40).padding(.bottom, 20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            ZStack {
+                Theme.ground
+                RadialGradient(colors: [Color(red: 0.27, green: 0.55, blue: 0.67).opacity(0.30), .clear], center: UnitPoint(x: 0.5, y: 0.46), startRadius: 0, endRadius: 320)
+            }
+            .ignoresSafeArea()
+        }
+        .toolbar(.hidden)
         .animation(.default, value: project.progress)
+    }
+
+    private var statusLine: String {
+        if project.status == .queued { return "Waiting its turn" }
+        return project.progressLabel.isEmpty ? "Listening to your video" : project.progressLabel
     }
 }
 

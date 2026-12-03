@@ -60,6 +60,10 @@ public struct SourceAnalysis: Codable, Hashable, Sendable {
     public var spectrum: Spectrum?
     /// False starts AcousticRetakes found in `spectrum`, saved so re-edits don't redo the search.
     public var heardRetakes: [ClosedRange<Double>]?
+    /// Picture change over time; measured for footage without speech (see StillTrimmer).
+    public var motion: Motion?
+    /// Text burned into the footage (see ScreenTextTracker).
+    public var screenText: [ScreenTextBlock]?
 
     public init(duration: Double, words: [Word], loudness: Loudness? = nil, spectrum: Spectrum? = nil) {
         self.duration = duration
