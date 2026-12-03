@@ -77,30 +77,28 @@ struct LibraryView: View {
         @Bindable var router = router
         NavigationStack(path: $router.libraryPath) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 14) {
                     header
+                    Text("Your library · \(items.count) video\(items.count == 1 ? "" : "s")")
+                        .font(.system(size: 14)).foregroundStyle(Theme.secondary)
+                        .frame(maxWidth: .infinity)
                     if library.access == .unknown || library.access == .denied {
                         accessCard
                     }
-                    VStack(alignment: .leading, spacing: 10) {
-                        Eyebrow(text: "Your library · \(items.count) video\(items.count == 1 ? "" : "s")")
-                        (Text("Latest videos,\n") + Text("ready to cut.").foregroundColor(Theme.tertiary))
-                            .font(.system(size: 34, weight: .bold))
-                            .tracking(-0.8)
-                    }
-                    searchField
-                    filters
+                    if selecting { selectCount } else { filters }
                     let list = filtered(items)
                     if let newest = list.first, !selecting {
                         hero(newest)
+                        if filter == .all { stats }
                     }
                     ForEach(groups(selecting ? list : Array(list.dropFirst())), id: \.title) { group in
-                        VStack(alignment: .leading, spacing: 12) {
-                            Eyebrow(text: group.title)
-                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(group.title).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.tertiary)
+                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
                                 ForEach(group.items) { tile($0) }
                             }
                         }
+                        .padding(.top, 6)
                     }
                     if list.isEmpty, library.access != .unknown {
                         Text(filter == .all ? "No videos yet. Tap + to import some." : "Nothing here yet.")
@@ -108,7 +106,7 @@ struct LibraryView: View {
                             .frame(maxWidth: .infinity, minHeight: 120)
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 18)
                 .padding(.top, 8)
                 .padding(.bottom, selecting ? 220 : 120)
             }
@@ -134,39 +132,89 @@ struct LibraryView: View {
     // MARK: - Pieces
 
     private var header: some View {
-        HStack {
-            Text("VIDMATE")
-                .font(.system(size: 18, weight: .heavy, design: .default).width(.condensed))
-                .tracking(0.5)
-                .padding(.horizontal, 8).padding(.vertical, 5)
-                .background(Color.white)
-                .foregroundStyle(.black)
-            Spacer()
-            if !items.isEmpty {
-                Button(selecting ? "Cancel" : "Select") {
-                    selecting.toggle(); selection = []
+        ZStack {
+            Text("VIDMATE").font(.system(size: 19, weight: .light)).tracking(6)
+            HStack {
+                if selecting {
+                    Button("Cancel") { selecting = false; selection = [] }
+                        .font(.system(size: 16)).frame(minHeight: 44).buttonStyle(.plain)
+                } else {
+                    Button { router.tab = .search } label: {
+                        Image(systemName: "magnifyingglass").font(.system(size: 20, weight: .light))
+                            .frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Search your videos")
                 }
-                .font(.system(size: 15, weight: .semibold))
-                .padding(.horizontal, 16).frame(minHeight: 44)
-                .background(Theme.surface, in: Capsule())
-                .overlay(Capsule().strokeBorder(Theme.hairline))
-                .buttonStyle(.plain)
+                Spacer()
+                if selecting {
+                    Button("All") { selection = Array(filtered(items).prefix(10).map(\.id)) }
+                        .font(.system(size: 16, weight: .medium)).foregroundStyle(Theme.blue)
+                        .frame(minHeight: 44).buttonStyle(.plain)
+                } else {
+                    Menu {
+                        Button("Import from Files", systemImage: "folder") { importing = true }
+                        if !items.isEmpty {
+                            Button("Select videos to cut", systemImage: "checkmark.circle") { selecting = true; selection = [] }
+                        }
+                    } label: {
+                        Image(systemName: "plus").font(.system(size: 17, weight: .regular))
+                            .frame(width: 44, height: 44)
+                            .overlay(Circle().strokeBorder(Theme.brand.opacity(0.8), lineWidth: 1.5))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Add or select videos")
+                }
             }
-            Button { importing = true } label: {
-                Image(systemName: "plus").font(.system(size: 20, weight: .semibold))
-                    .frame(width: 48, height: 48)
-                    .background(Color.white.opacity(0.08), in: Circle())
-                    .overlay(Circle().strokeBorder(Theme.hairline))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Import videos")
         }
+        .frame(height: 48)
+    }
+
+    private var selectCount: some View {
+        HStack(alignment: .lastTextBaseline, spacing: 10) {
+            Text("\(selection.count)").font(.system(size: 56, weight: .ultraLight)).contentTransition(.numericText())
+            VStack(alignment: .leading, spacing: 2) {
+                Text("selected").font(.system(size: 16))
+                Text("UP TO 10 AT ONCE").font(.system(size: 11, weight: .semibold)).tracking(1.4).foregroundStyle(Theme.secondary)
+            }
+        }
+        .animation(.default, value: selection.count)
+    }
+
+    /// This week's edits and how much footage they cut out.
+    private var stats: some View {
+        let weekAgo = Date().addingTimeInterval(-7 * 86_400)
+        let done = store.projects.filter { $0.status == .ready && $0.edl != nil && $0.createdAt > weekAgo }
+        let removed = done.reduce(0.0) { $0 + max(0, $1.footageDuration - ($1.edl?.duration ?? $1.footageDuration)) }
+        return HStack(spacing: 12) {
+            GlassCard(glow: Theme.green, radius: 22) {
+                VStack(alignment: .leading, spacing: 10) {
+                    StatusTitle(title: "Edited", status: "This week", color: Theme.green)
+                    Text("\(done.count)").font(.system(size: 44, weight: .ultraLight))
+                }
+            }
+            GlassCard(glow: Theme.amber, radius: 22) {
+                VStack(alignment: .leading, spacing: 10) {
+                    StatusTitle(title: "Cut out", status: "This week", color: Theme.amber)
+                    durationNumeral(removed)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func durationNumeral(_ seconds: Double) -> Text {
+        let big = Font.system(size: 44, weight: .ultraLight), small = Font.system(size: 20, weight: .light)
+        let s = Int(seconds.rounded())
+        if s >= 3600 { return Text("\(s / 3600)").font(big) + Text("h ").font(small) + Text("\(s % 3600 / 60)").font(big) + Text("m").font(small) }
+        if s >= 60 { return Text("\(s / 60)").font(big) + Text("m ").font(small) + Text("\(s % 60)").font(big) + Text("s").font(small) }
+        return Text("\(s)").font(big) + Text("s").font(small)
     }
 
     private var accessCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(library.access == .denied ? "Vidmate can't see your videos" : "Show your videos here")
-                .font(.system(size: 20, weight: .bold))
+                .font(.system(size: 20, weight: .light))
             Text(library.access == .denied
                  ? "Allow access to your videos in Settings, or import videos with the + button."
                  : "Your latest videos appear here, newest first, ready to cut.")
@@ -177,25 +225,7 @@ struct LibraryView: View {
             .buttonStyle(PrimaryButtonStyle())
         }
         .padding(20)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Theme.hairline))
-    }
-
-    private var searchField: some View {
-        Button { router.tab = .search } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .semibold))
-                Text("Search anything you said…").font(.system(size: 16))
-                Spacer()
-            }
-            .foregroundStyle(Theme.secondary)
-            .padding(.horizontal, 20)
-            .frame(height: 56)
-            .background(Theme.surface, in: Capsule())
-            .overlay(Capsule().strokeBorder(Theme.hairline))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Search your videos")
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     private var filters: some View {
@@ -205,61 +235,85 @@ struct LibraryView: View {
                     Chip(title: f.rawValue, selected: filter == f) { filter = f }
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 18)
         }
         .scrollIndicators(.hidden)
-        .padding(.horizontal, -20)
+        .padding(.horizontal, -18)
     }
 
     private func hero(_ item: LibraryItem) -> some View {
-        ZStack(alignment: .bottomLeading) {
-            NavigationLink(value: LibraryRoute.video(item.id)) {
-                LibraryThumb(item: item, side: 900)
-                    .frame(maxWidth: .infinity).frame(height: 196)
-                    .overlay(LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .init(x: 0.5, y: 0.3), endPoint: .bottom))
-            }
-            .buttonStyle(.plain)
-            Badge(text: item.duration.clockString).padding(16).frame(maxHeight: .infinity, alignment: .top)
-            HStack(alignment: .bottom) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Eyebrow(text: "Newest · \(item.date.formatted(.relative(presentation: .named)))")
-                        .foregroundStyle(Color.white.opacity(0.7))
-                    Text(item.date.formatted(.dateTime.weekday(.wide).hour().minute()))
-                        .font(.system(size: 20, weight: .bold))
+        let edited = isEdited(item)
+        return GlassCard(glow: edited ? Theme.green : Theme.blue, radius: 26) {
+            VStack(alignment: .leading, spacing: 16) {
+                NavigationLink(value: LibraryRoute.video(item.id)) {
+                    HStack(spacing: 12) {
+                        IconDisc(systemImage: "video")
+                        StatusTitle(title: "Newest video", status: heroStatus(item), color: edited ? Theme.green : Theme.blue)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.system(size: 15, weight: .light)).foregroundStyle(Theme.brand.opacity(0.7))
+                    }
+                    .contentShape(Rectangle())
                 }
-                Spacer()
-                StatusOrCutButton(item: item, compact: true)
+                .buttonStyle(.plain)
+                HStack(alignment: .bottom, spacing: 16) {
+                    NavigationLink(value: LibraryRoute.video(item.id)) {
+                        LibraryThumb(item: item, side: 400)
+                            .frame(width: 96, height: 128)
+                            .overlay(alignment: .bottomLeading) { Badge(text: item.duration.clockString).padding(8) }
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(item.date.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute()))
+                            .font(.system(size: 56, weight: .ultraLight)).tracking(-1)
+                            .minimumScaleFactor(0.6).lineLimit(1)
+                        Text(item.date.formatted(.relative(presentation: .named)).capitalized)
+                            .font(.system(size: 14)).foregroundStyle(Theme.secondary)
+                    }
+                }
+                StatusOrCutButton(item: item)
             }
-            .padding(.horizontal, 20).padding(.bottom, 16)
         }
-        .frame(height: 196)
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Theme.hairline))
+    }
+
+    private func heroStatus(_ item: LibraryItem) -> String {
+        guard let id = item.projectID, let p = store.project(id) else { return "Ready to cut" }
+        switch p.status {
+        case .ready where p.edl != nil: return "Edited"
+        case .queued: return "Waiting to cut"
+        case .processing: return "Cutting · \(Int(p.progress * 100))%"
+        default: return "Ready to cut"
+        }
     }
 
     private func tile(_ item: LibraryItem) -> some View {
         let selected = selection.contains(item.id)
         let content = ZStack {
-            LibraryThumb(item: item, side: 480)
-            Badge(text: item.duration.clockString).padding(12)
+            LibraryThumb(item: item, side: 360)
+            Badge(text: item.duration.clockString).padding(8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             if selecting {
                 ZStack {
-                    Circle().fill(selected ? Color.white : Color.black.opacity(0.4))
-                    Circle().strokeBorder(Color.white, lineWidth: 2)
-                    if selected { Image(systemName: "checkmark").font(.system(size: 16, weight: .heavy)).foregroundStyle(.black) }
+                    Circle().fill(selected ? Theme.brand : Color.black.opacity(0.35))
+                    Circle().strokeBorder(Theme.brand, lineWidth: 1.5)
+                    if selected { Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.ground) }
                 }
-                .frame(width: 36, height: 36).padding(10)
+                .frame(width: 26, height: 26).padding(8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            } else if isEdited(item) {
+                Circle().fill(Theme.green).frame(width: 10, height: 10)
+                    .shadow(color: Theme.green, radius: 5)
+                    .padding(9)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             } else if let status = tileStatus(item) {
-                Badge(text: status, inverted: true).padding(12)
+                Badge(text: status).padding(8)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             }
         }
         .aspectRatio(3 / 4, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-            .strokeBorder(selected ? Color.white : Theme.hairline, lineWidth: selected ? 3 : 1))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .strokeBorder(selected ? Theme.brand : .clear, lineWidth: 2))
         .accessibilityLabel("Video from \(item.date.formatted(date: .abbreviated, time: .shortened)), \(item.duration.clockString)\(tileStatus(item).map { ", \($0)" } ?? "")")
 
         return Group {
@@ -291,28 +345,26 @@ struct LibraryView: View {
     private var selectSheet: some View {
         @Bindable var settings = settings
         return VStack(spacing: 14) {
-            Capsule().fill(Color.white.opacity(0.15)).frame(width: 40, height: 4).accessibilityHidden(true)
-            HStack {
+            HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("\(selection.count) selected").font(.system(size: 16, weight: .semibold))
-                    Text("Up to 10 at once").font(.system(size: 14)).foregroundStyle(Theme.secondary)
+                    Text("Overlap audio").font(.system(size: 16))
+                    Text("Smooth sound between cuts").font(.system(size: 14)).foregroundStyle(Theme.secondary)
                 }
                 Spacer()
                 Toggle("Overlap audio", isOn: $settings.defaultOverlapAudio)
                     .labelsHidden()
-                    .tint(.white)
+                    .tint(Theme.blue)
                     .accessibilityLabel("Overlap audio between cuts")
             }
-            .frame(minHeight: 56)
+            .frame(minHeight: 52)
             Button(working ? "Starting…" : "Cut \(selection.count) video\(selection.count == 1 ? "" : "s")") {
                 Task { await cutSelection() }
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(selection.isEmpty || working)
         }
-        .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 34)
-        .background(Color(white: 0.04).opacity(0.96), in: UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28))
-        .overlay(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28).strokeBorder(Color.white.opacity(0.08)))
+        .padding(.horizontal, 18).padding(.top, 16).padding(.bottom, 34)
+        .background(Theme.card, in: UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28))
         .ignoresSafeArea(edges: .bottom)
     }
 
@@ -409,12 +461,12 @@ struct StatusOrCutButton: View {
                 VStack(alignment: compact ? .trailing : .leading, spacing: 6) {
                     Text(p.status == .queued ? "Waiting to cut" : "\(p.progressLabel.isEmpty ? "Cutting" : p.progressLabel) · \(Int(p.progress * 100))%")
                         .font(.system(size: 14, weight: .semibold))
-                    ProgressView(value: p.progress).tint(.white).frame(maxWidth: compact ? 120 : .infinity)
+                    ProgressView(value: p.progress).tint(Theme.blue).frame(maxWidth: compact ? 120 : .infinity)
                 }
             } else if let p = project, p.status == .ready, p.edl != nil {
                 button("Open edit") { router.libraryPath.append(.edit(p.id)) }
             } else {
-                button(starting ? "Starting…" : (compact ? "Cut it" : "Cut this video")) { Task { await start() } }
+                button(starting ? "Starting…" : (compact ? "Cut it" : (item.projectID == nil && router.libraryPath.isEmpty ? "Cut it" : "Cut this video"))) { Task { await start() } }
                     .disabled(starting)
             }
         }
@@ -428,8 +480,8 @@ struct StatusOrCutButton: View {
             Button(title, action: action)
                 .font(.system(size: 15, weight: .semibold))
                 .padding(.horizontal, 22).frame(height: 48)
-                .background(Color.white, in: Capsule())
-                .foregroundStyle(.black)
+                .background(Theme.brand, in: Capsule())
+                .foregroundStyle(Theme.ground)
                 .buttonStyle(.plain)
         } else {
             Button(title, action: action).buttonStyle(PrimaryButtonStyle())

@@ -36,7 +36,7 @@ struct EaseaApp: App {
                 .environment(account)
                 .environment(library)
                 .preferredColorScheme(.dark)
-                .tint(.white)
+                .tint(Theme.brand)
                 .environment(sync)
                 .onAppear {
                     Self.notificationRouter.onOpenProject = { router.open($0) }
@@ -85,11 +85,10 @@ struct RootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             if router.tab != .library || router.libraryPath.isEmpty {
                 TabBar()
-                    .padding(.horizontal, 20)
                     .padding(.bottom, 8)
             }
         }
-        .background(Color.black.ignoresSafeArea())
+        .background(Theme.background)
     }
 }
 
@@ -97,28 +96,29 @@ private struct TabBar: View {
     @Environment(Router.self) private var router
 
     var body: some View {
-        HStack {
+        HStack(spacing: 4) {
             item(.library, "Library", "square.grid.2x2")
             item(.search, "Search", "magnifyingglass")
             item(.you, "You", "person")
         }
-        .padding(.horizontal, 8)
-        .frame(height: 68)
-        .background(Color(white: 0.05).opacity(0.92), in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.09)))
-        .shadow(color: .black.opacity(0.8), radius: 30, y: -10)
+        .padding(.horizontal, 6)
+        .frame(height: 64)
+        .background(Color(red: 0.11, green: 0.118, blue: 0.133).opacity(0.92), in: Capsule())
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.06)))
+        .shadow(color: .black.opacity(0.6), radius: 24, y: 8)
     }
 
     private func item(_ tab: Router.Tab, _ title: String, _ icon: String) -> some View {
         let selected = router.tab == tab
         return Button { router.tab = tab } label: {
             VStack(spacing: 3) {
-                Image(systemName: icon).font(.system(size: 20, weight: .semibold))
-                Text(title).font(.system(size: 12, weight: selected ? .semibold : .medium))
+                Image(systemName: icon).font(.system(size: 19, weight: .light))
+                Text(title).font(.system(size: 11, weight: selected ? .medium : .regular))
             }
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(selected ? Color.white.opacity(0.1) : .clear, in: Capsule())
-            .foregroundStyle(selected ? Color.white : Theme.secondary)
+            .frame(width: 88, height: 52)
+            .background(selected ? Color.white.opacity(0.08) : .clear, in: Capsule())
+            .foregroundStyle(selected ? Theme.brand : Theme.secondary)
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

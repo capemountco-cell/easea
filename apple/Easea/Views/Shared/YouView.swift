@@ -17,6 +17,28 @@ struct YouView: View {
         NavigationStack {
             Form {
                 Section {
+                    let edited = store.projects.filter { $0.status == .ready && $0.edl != nil }
+                    let removed = edited.reduce(0.0) { $0 + max(0, $1.footageDuration - ($1.edl?.duration ?? $1.footageDuration)) }
+                    HStack(spacing: 12) {
+                        GlassCard(glow: Theme.green, radius: 22) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                StatusTitle(title: "Edited", status: "All time", color: Theme.green)
+                                Text("\(edited.count)").font(.system(size: 44, weight: .ultraLight))
+                            }
+                        }
+                        GlassCard(glow: Theme.amber, radius: 22) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                StatusTitle(title: "Cut out", status: "All time", color: Theme.amber)
+                                Text(removed.clockString).font(.system(size: 44, weight: .ultraLight)).minimumScaleFactor(0.5).lineLimit(1)
+                            }
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+
+                Section {
                     Picker("Editing style", selection: $settings.pace) {
                         ForEach(EditPace.allCases) { Text($0.label).tag($0) }
                     }

@@ -60,11 +60,11 @@ struct SearchView: View {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 10) {
                     HStack(spacing: 12) {
-                        Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .semibold))
+                        Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .light))
                         TextField("Search anything you said…", text: $text)
                             .textFieldStyle(.plain)
-                            .font(.system(size: 16, weight: .medium))
-                            .foregroundStyle(.white)
+                            .font(.system(size: 16))
+                            .foregroundStyle(Theme.brand)
                             .focused($focused)
                             .autocorrectionDisabled()
                             .onChange(of: text) { dropDates = false; dropPhrase = false; dropLength = false }
@@ -76,36 +76,41 @@ struct SearchView: View {
                             .accessibilityLabel("Clear search")
                         }
                     }
-                    .foregroundStyle(Color.white.opacity(0.7))
-                    .padding(.leading, 20).padding(.trailing, 8)
-                    .frame(height: 56)
-                    .background(Color.white.opacity(0.08), in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.white.opacity(focused ? 0.35 : 0.09)))
+                    .foregroundStyle(Theme.secondary)
+                    .padding(.leading, 18).padding(.trailing, 6)
+                    .frame(height: 52)
+                    .background(Theme.field, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.white.opacity(focused ? 0.3 : 0.12)))
                     Button("Cancel") { text = ""; focused = false; router.tab = .library }
-                        .font(.system(size: 16, weight: .medium))
-                        .frame(minHeight: 48)
+                        .font(.system(size: 16))
+                        .frame(minHeight: 44)
                         .buttonStyle(.plain)
                 }
 
                 if q.datesLabel != nil || !q.phrase.isEmpty || q.maxDuration != nil || q.minDuration != nil {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Eyebrow(text: "Searching for")
+                    GlassCard(glow: Theme.violet) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "tag").font(.system(size: 17, weight: .light))
+                            Text("Searching for").font(.system(size: 17, weight: .medium))
+                        }
                         FlowRow {
                             if let label = q.datesLabel {
-                                Chip(title: label, selected: true, systemImage: "xmark") { dropDates = true }
+                                Chip(title: label, systemImage: "xmark") { dropDates = true }
                                     .accessibilityLabel("Remove filter: \(label)")
                             }
                             if !q.phrase.isEmpty {
-                                Chip(title: "Said “\(q.phrase)”", selected: true, systemImage: "xmark") { dropPhrase = true }
+                                Chip(title: "Said “\(q.phrase)”", systemImage: "xmark") { dropPhrase = true }
                                     .accessibilityLabel("Remove filter: said \(q.phrase)")
                             }
                             if let m = q.maxDuration, !shortOnly {
-                                Chip(title: "Under \(m.clockString)", selected: true, systemImage: "xmark") { dropLength = true }
+                                Chip(title: "Under \(m.clockString)", systemImage: "xmark") { dropLength = true }
                             }
                             if let m = q.minDuration {
-                                Chip(title: "Over \(m.clockString)", selected: true, systemImage: "xmark") { dropLength = true }
+                                Chip(title: "Over \(m.clockString)", systemImage: "xmark") { dropLength = true }
                             }
                         }
+                    }
                     }
                 }
 
@@ -118,8 +123,8 @@ struct SearchView: View {
                     }
                     .font(.system(size: 16))
                 } else {
-                    (Text("\(found.count) video\(found.count == 1 ? "" : "s") ") + Text(q.phrase.isEmpty ? "found" : "mention it").foregroundColor(Theme.tertiary))
-                        .font(.system(size: 22, weight: .bold)).tracking(-0.4)
+                    (Text("\(found.count) video\(found.count == 1 ? "" : "s") ") + Text(q.phrase.isEmpty ? "found" : "mention it").foregroundColor(Theme.secondary))
+                        .font(.system(size: 22, weight: .light))
                     ForEach(found) { r in row(r) }
                     if !q.phrase.isEmpty {
                         Text("Words are found in videos you've cut. Videos you haven't cut yet match by date and length.")
@@ -128,7 +133,7 @@ struct SearchView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Eyebrow(text: "Narrow it down")
+                    Text("Narrow it down").font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.tertiary)
                     FlowRow {
                         Chip(title: "Not cut yet", selected: notCutOnly) { notCutOnly.toggle() }
                         Chip(title: "Under 1 min", selected: shortOnly) { shortOnly.toggle() }
@@ -136,7 +141,7 @@ struct SearchView: View {
                     }
                 }
             }
-            .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 120)
+            .padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 120)
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
@@ -152,30 +157,32 @@ struct SearchView: View {
         } label: {
             HStack(spacing: 14) {
                 LibraryThumb(item: r.item, side: 240)
-                    .frame(width: 72, height: 96)
+                    .frame(width: 66, height: 88)
                     .overlay(alignment: .bottomLeading) {
-                        Text(r.item.duration.clockString).font(.system(size: 12, weight: .semibold))
-                            .padding(.horizontal, 7).frame(height: 22)
+                        Text(r.item.duration.clockString).font(.system(size: 11, weight: .medium))
+                            .padding(.horizontal, 6).frame(height: 20)
                             .background(Color.black.opacity(0.6), in: Capsule()).padding(6)
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 VStack(alignment: .leading, spacing: 6) {
                     if let q = r.quote {
-                        (Text("“…\(q.before) ") + Text(q.hit).bold().underline().foregroundColor(.white) + Text(" \(q.after)…”"))
-                            .font(.system(size: 16)).foregroundStyle(Color.white.opacity(0.85))
+                        (Text("“…\(q.before) ") + Text(q.hit).fontWeight(.semibold).foregroundColor(Theme.brand) + Text(" \(q.after)…”"))
+                            .font(.system(size: 15)).foregroundStyle(Theme.tertiary)
                             .lineLimit(3)
                     } else {
-                        Text(r.item.date.formatted(.dateTime.weekday(.wide).hour().minute())).font(.system(size: 16, weight: .semibold))
+                        Text(r.item.date.formatted(.dateTime.weekday(.wide).hour().minute())).font(.system(size: 16))
                     }
-                    Text(meta(r)).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.secondary)
+                    let edited = isEdited(r)
+                    Text(edited ? "EDITED" : "NOT CUT YET").font(.system(size: 11, weight: .semibold)).tracking(1.4)
+                        .foregroundStyle(edited ? Theme.green : Theme.blue)
+                    Text(meta(r)).font(.system(size: 13)).foregroundStyle(Theme.secondary)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").foregroundStyle(Color.white.opacity(0.5))
+                Image(systemName: "chevron.right").font(.system(size: 15, weight: .light)).foregroundStyle(Theme.brand.opacity(0.6))
             }
             .padding(12)
-            .frame(minHeight: 120)
-            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.hairline))
+            .frame(minHeight: 112)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -183,9 +190,11 @@ struct SearchView: View {
     private func meta(_ r: Result) -> String {
         var parts = [r.item.date.formatted(.dateTime.month(.abbreviated).day())]
         if let at = r.at { parts.append("at \(at.clockString)") }
-        let edited = r.item.projectID.flatMap { store.project($0) }.map { $0.status == .ready && $0.edl != nil } ?? false
-        parts.append(edited ? "Edited" : "Not cut")
         return parts.joined(separator: " · ")
+    }
+
+    private func isEdited(_ r: Result) -> Bool {
+        r.item.projectID.flatMap { store.project($0) }.map { $0.status == .ready && $0.edl != nil } ?? false
     }
 }
 

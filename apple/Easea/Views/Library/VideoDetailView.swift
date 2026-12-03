@@ -21,106 +21,153 @@ struct VideoDetailView: View {
     private var item: LibraryItem? { LibraryItem.all(library: library, store: store).first { $0.id == itemID } }
     private var project: Project? { item?.projectID.flatMap { store.project($0) } }
 
+    @Environment(AppSettings.self) private var settings
+
     var body: some View {
-        ZStack(alignment: .bottom) {
-            Color.black.ignoresSafeArea()
-            if let item {
-                Group {
-                    if playing, let player {
-                        VideoPlayer(player: player)
-                    } else {
-                        LibraryThumb(item: item, side: 1400)
-                            .overlay(LinearGradient(stops: [.init(color: .black.opacity(0.35), location: 0), .init(color: .clear, location: 0.22),
-                                                            .init(color: .black.opacity(0.55), location: 0.48), .init(color: .black.opacity(0.96), location: 0.7),
-                                                            .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                header
+                if let item {
+                    preview(item)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(stateText.uppercased()).font(.system(size: 12, weight: .semibold)).tracking(1.6).foregroundStyle(stateColor)
+                        Text(title(item)).font(.system(size: 30, weight: .light)).tracking(-0.4).lineLimit(2)
                     }
-                }
-                .ignoresSafeArea()
-
-                if !playing {
-                    Button { Task { await play(item) } } label: {
-                        Image(systemName: "play.fill").font(.system(size: 30))
-                            .frame(width: 80, height: 80)
-                            .background(Color.white.opacity(0.14), in: Circle())
-                            .overlay(Circle().strokeBorder(Color.white.opacity(0.2)))
-                            .foregroundStyle(.white)
+                    if let quote {
+                        GlassCard(glow: Theme.blue, radius: 22) {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("YOU SAID\(quoteTime.map { " · AT \($0.clockString)" } ?? "")")
+                                    .font(.system(size: 12, weight: .semibold)).tracking(1.4).foregroundStyle(Theme.secondary)
+                                Text("“…\(quote)…”").font(.system(size: 15)).lineSpacing(3).foregroundStyle(Theme.tertiary)
+                            }
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Play video")
-                    .frame(maxHeight: .infinity, alignment: .center)
-                    .padding(.bottom, 220)
+                    if project.map({ !($0.status == .ready && $0.edl != nil) && !$0.status.isWorking }) ?? true {
+                        styleCard
+                    }
+                    VStack(spacing: 2) {
+                        StatusOrCutButton(item: item)
+                        shareButton(item)
+                    }
+                } else {
+                    ContentUnavailableView("This video is gone", systemImage: "film").frame(minHeight: 400)
                 }
-
-                bottom(item)
-            } else {
-                ContentUnavailableView("This video is gone", systemImage: "film")
             }
+            .padding(.horizontal, 18).padding(.bottom, 24)
         }
-        .overlay(alignment: .top) { header }
+        .scrollIndicators(.hidden)
+        .background(Theme.background)
         .toolbar(.hidden)
         .onDisappear { player?.pause() }
     }
 
     private var header: some View {
         HStack {
-            CircleIconButton(systemImage: "chevron.left", label: "Back") { dismiss() }
+            Button { dismiss() } label: {
+                Image(systemName: "xmark").font(.system(size: 19, weight: .light)).frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain).accessibilityLabel("Back")
             Spacer()
-            if let item, let photo = item.photoID {
-                CircleIconButton(systemImage: item.isFavorite ? "heart.fill" : "heart",
-                                 label: item.isFavorite ? "Remove from favorites" : "Add to favorites") {
-                    toggleFavorite(photo, on: !item.isFavorite)
+            if let item {
+                Text(item.date.formatted(.dateTime.month(.abbreviated).day().hour().minute()))
+                    .font(.system(size: 16)).foregroundStyle(Theme.tertiary)
+            }
+            Spacer()
+            HStack(spacing: 0) {
+                if let item, let photo = item.photoID {
+                    Button { toggleFavorite(photo, on: !item.isFavorite) } label: {
+                        Image(systemName: item.isFavorite ? "heart.fill" : "heart").font(.system(size: 19, weight: .light))
+                            .frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(item.isFavorite ? "Remove from favorites" : "Add to favorites")
+                }
+                if let project {
+                    Menu {
+                        if project.status == .ready, project.edl != nil {
+                            Button("Re-edit from scratch", systemImage: "wand.and.stars") { reEdit(project) }
+                        }
+                        Button("Delete edit", systemImage: "trash", role: .destructive) { store.delete([project.id]) }
+                    } label: {
+                        Image(systemName: "ellipsis").font(.system(size: 18, weight: .light)).frame(width: 44, height: 44)
+                    }
+                    .menuStyle(.button).buttonStyle(.plain)
+                    .accessibilityLabel("More options")
                 }
             }
-            if let project {
-                Menu {
-                    if project.status == .ready, project.edl != nil {
-                        Button("Re-edit from scratch", systemImage: "wand.and.stars") { reEdit(project) }
-                    }
-                    Button("Delete edit", systemImage: "trash", role: .destructive) { store.delete([project.id]) }
-                } label: {
-                    Image(systemName: "ellipsis").font(.system(size: 18, weight: .semibold))
-                        .frame(width: 48, height: 48)
-                        .background(Color.black.opacity(0.45), in: Circle())
-                        .overlay(Circle().strokeBorder(Color.white.opacity(0.12)))
-                        .foregroundStyle(.white)
+            .frame(minWidth: 44)
+        }
+        .frame(height: 44)
+        .padding(.top, 8)
+    }
+
+    private func preview(_ item: LibraryItem) -> some View {
+        ZStack {
+            if playing, let player {
+                VideoPlayer(player: player)
+            } else {
+                LibraryThumb(item: item, side: 1200)
+                    .overlay(RadialGradient(colors: [Theme.blue.opacity(0.15), .clear], center: .center, startRadius: 0, endRadius: 220))
+                    .overlay(Color.black.opacity(0.15))
+                Button { Task { await play(item) } } label: {
+                    Image(systemName: "play.fill").font(.system(size: 24))
+                        .frame(width: 72, height: 72)
+                        .background(Color.white.opacity(0.12), in: Circle())
+                        .overlay(Circle().strokeBorder(Color.white.opacity(0.25)))
+                        .foregroundStyle(Theme.brand)
                 }
-                .menuStyle(.button).buttonStyle(.plain)
-                .accessibilityLabel("More options")
+                .buttonStyle(.plain)
+                .accessibilityLabel("Play video")
+                Badge(text: item.duration.clockString).padding(14)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .frame(height: playing ? 420 : 240)
+        .frame(maxWidth: .infinity)
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .animation(.easeInOut(duration: 0.3), value: playing)
+    }
+
+    /// Tight / Natural / Relaxed as three segmented bars.
+    private var styleCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Editing style").font(.system(size: 15))
+                Spacer()
+                Text(settings.pace.label.uppercased()).font(.system(size: 12, weight: .semibold)).tracking(1.4).foregroundStyle(Theme.green)
+            }
+            HStack(spacing: 6) {
+                ForEach(EditPace.allCases, id: \.self) { pace in
+                    let on = settings.pace == pace
+                    Button { settings.pace = pace } label: {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Capsule().fill(on ? Theme.brand : Theme.pill).frame(height: 4)
+                            Text(pace.label).font(.system(size: 14, weight: on ? .medium : .regular))
+                                .foregroundStyle(on ? Theme.brand : Theme.secondary)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+        }
+        .padding(16)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     @Environment(CutQueue.self) private var queue
 
     private func reEdit(_ project: Project) { queue.askClaudeAgain(project.id) }
 
-    private func bottom(_ item: LibraryItem) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Eyebrow(text: "\(item.date.formatted(.dateTime.month(.abbreviated).day())) · \(item.duration.clockString) · \(stateText)")
-                .foregroundStyle(Color.white.opacity(0.7))
-            (Text(titleLine1(item)) + Text("\n" + titleLine2(item)).foregroundColor(Color.white.opacity(0.5)))
-                .font(.system(size: 32, weight: .bold))
-                .tracking(-0.7)
-                .lineLimit(3)
-            if let quote {
-                VStack(alignment: .leading, spacing: 8) {
-                    Eyebrow(text: "You said\(quoteTime.map { " · at \($0.clockString)" } ?? "")")
-                    Text("“…\(quote)…”").font(.system(size: 16)).foregroundStyle(Color.white.opacity(0.9))
-                }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.hairline))
-            }
-            VStack(spacing: 4) {
-                StatusOrCutButton(item: item)
-                shareButton(item)
-            }
+    private var stateColor: Color {
+        guard let p = project else { return Theme.blue }
+        switch p.status {
+        case .ready where p.edl != nil: return Theme.green
+        case .failed: return Theme.amber
+        default: return Theme.blue
         }
-        .padding(.horizontal, 20)
-        .padding(.bottom, 12)
     }
 
     private var stateText: String {
@@ -133,16 +180,10 @@ struct VideoDetailView: View {
         }
     }
 
-    private func titleLine1(_ item: LibraryItem) -> String {
+    private func title(_ item: LibraryItem) -> String {
         if let p = project, !p.title.isEmpty, !p.title.hasPrefix(ProjectStore.defaultTitle(date: p.createdAt)) { return p.title }
-        return Calendar.current.isDateInToday(item.date) ? "Today," : item.date.formatted(.dateTime.weekday(.wide)) + ","
-    }
-
-    private func titleLine2(_ item: LibraryItem) -> String {
-        if let p = project, !p.title.isEmpty, !p.title.hasPrefix(ProjectStore.defaultTitle(date: p.createdAt)) {
-            return item.date.formatted(.dateTime.month(.abbreviated).day())
-        }
-        return item.date.formatted(.dateTime.hour().minute())
+        let day = Calendar.current.isDateInToday(item.date) ? "Today" : item.date.formatted(.dateTime.weekday(.wide))
+        return "\(day), \(item.date.formatted(.dateTime.hour().minute()))"
     }
 
     /// Unfilled, low-key: shares the edit when there is one, else the original video.
@@ -152,14 +193,14 @@ struct VideoDetailView: View {
                 Label("Share", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity, minHeight: 48)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Color.white.opacity(0.8))
+            .foregroundStyle(Theme.tertiary)
         } else {
             Button { Task { await prepareShare(item) } } label: {
                 Label(preparingShare ? "Getting it ready…" : "Share", systemImage: "square.and.arrow.up")
                     .frame(maxWidth: .infinity, minHeight: 48)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Theme.secondary)
+            .foregroundStyle(Theme.tertiary)
             .disabled(preparingShare)
             .alert("Couldn't share", isPresented: Binding(get: { shareError != nil }, set: { if !$0 { shareError = nil } })) {
                 Button("OK", role: .cancel) {}
