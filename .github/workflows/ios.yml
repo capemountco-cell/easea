@@ -106,4 +106,5 @@ jobs:
             apple/build-ios.log
             apple/build-mac.log
             apple/render-tests.log
+            /tmp/render-test-frames/
           if-no-files-found: ignore

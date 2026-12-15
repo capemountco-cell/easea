@@ -260,6 +260,7 @@ struct EditorView: View {
         undoStack.append(before)
         if undoStack.count > 50 { undoStack.removeFirst() }
         project.edl = edl
+        project.userEdits = (project.userEdits ?? 0) + 1
     }
 
     private func recut() {
