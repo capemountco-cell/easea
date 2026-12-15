@@ -15,6 +15,8 @@ struct LibraryItem: Identifiable, Hashable {
     let isFavorite: Bool
     let photoID: String?
     let projectID: UUID?
+    /// Width over height, for the collage.
+    var aspect: Double = 9.0 / 16.0
 }
 
 /// Where the Library stack can go.
@@ -29,7 +31,7 @@ extension LibraryItem {
     static func all(library: VideoLibrary, store: ProjectStore) -> [LibraryItem] {
         let byPhoto = Dictionary(store.projects.compactMap { p in p.photoAssetID.map { ($0, p.id) } }, uniquingKeysWith: { a, _ in a })
         var items = library.videos.map {
-            LibraryItem(id: $0.id, date: $0.date, duration: $0.duration, isFavorite: $0.isFavorite, photoID: $0.id, projectID: byPhoto[$0.id])
+            LibraryItem(id: $0.id, date: $0.date, duration: $0.duration, isFavorite: $0.isFavorite, photoID: $0.id, projectID: byPhoto[$0.id], aspect: $0.aspect)
         }
         items += store.projects.filter { $0.photoAssetID == nil }.map {
             LibraryItem(id: $0.id.uuidString, date: $0.createdAt, duration: $0.footageDuration, isFavorite: false, photoID: nil, projectID: $0.id)
@@ -56,6 +58,8 @@ struct LibraryView: View {
     @State private var importing = false
     @State private var message: String?
     @State private var working = false
+    /// Collage of every video by default; one tap splits it by day. Remembered between launches.
+    @AppStorage("libraryByDate") private var byDate = false
 
     private var items: [LibraryItem] { LibraryItem.all(library: library, store: store) }
 
@@ -79,26 +83,28 @@ struct LibraryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     header
-                    Text("Your library · \(items.count) video\(items.count == 1 ? "" : "s")")
-                        .font(.system(size: 14)).foregroundStyle(Theme.secondary)
-                        .frame(maxWidth: .infinity)
+                    titleRow
                     if library.access == .unknown || library.access == .denied {
                         accessCard
                     }
                     if selecting { selectCount } else { filters }
                     let list = filtered(items)
-                    if !list.isEmpty, !selecting, filter == .all {
-                        chooseCard
-                        stats
-                    }
-                    ForEach(groups(list), id: \.title) { group in
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(group.title).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.tertiary)
-                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
-                                ForEach(group.items) { tile($0) }
+                    if byDate {
+                        ForEach(groups(list), id: \.title) { group in
+                            VStack(alignment: .leading, spacing: 10) {
+                                HStack(alignment: .firstTextBaseline) {
+                                    Text(group.title).font(.system(size: 16, weight: .medium))
+                                    Spacer()
+                                    Text("\(group.items.count) video\(group.items.count == 1 ? "" : "s")")
+                                        .font(.system(size: 13)).foregroundStyle(Theme.secondary)
+                                }
+                                .padding(.horizontal, 2)
+                                collage(group.items)
                             }
+                            .padding(.top, 8)
                         }
-                        .padding(.top, 6)
+                    } else {
+                        collage(list).padding(.top, 4)
                     }
                     if list.isEmpty, library.access != .unknown {
                         Text(filter == .all ? "No videos yet. Tap + to import some." : "Nothing here yet.")
@@ -181,36 +187,6 @@ struct LibraryView: View {
         .animation(.default, value: selection.count)
     }
 
-    /// This week's edits and how much footage they cut out.
-    private var stats: some View {
-        let weekAgo = Date().addingTimeInterval(-7 * 86_400)
-        let done = store.projects.filter { $0.status == .ready && $0.edl != nil && $0.createdAt > weekAgo }
-        let removed = done.reduce(0.0) { $0 + max(0, $1.footageDuration - ($1.edl?.duration ?? $1.footageDuration)) }
-        return HStack(spacing: 12) {
-            GlassCard(glow: Theme.green, radius: 22) {
-                VStack(alignment: .leading, spacing: 10) {
-                    StatusTitle(title: "Edited", status: "This week", color: Theme.green)
-                    Text("\(done.count)").font(.system(size: 44, weight: .ultraLight))
-                }
-            }
-            GlassCard(glow: Theme.amber, radius: 22) {
-                VStack(alignment: .leading, spacing: 10) {
-                    StatusTitle(title: "Cut out", status: "This week", color: Theme.amber)
-                    durationNumeral(removed)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func durationNumeral(_ seconds: Double) -> Text {
-        let big = Font.system(size: 44, weight: .ultraLight), small = Font.system(size: 20, weight: .light)
-        let s = Int(seconds.rounded())
-        if s >= 3600 { return Text("\(s / 3600)").font(big) + Text("h ").font(small) + Text("\(s % 3600 / 60)").font(big) + Text("m").font(small) }
-        if s >= 60 { return Text("\(s / 60)").font(big) + Text("m ").font(small) + Text("\(s % 60)").font(big) + Text("s").font(small) }
-        return Text("\(s)").font(big) + Text("s").font(small)
-    }
-
     private var accessCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(library.access == .denied ? "Vidmate can't see your videos" : "Show your videos here")
@@ -241,28 +217,103 @@ struct LibraryView: View {
         .padding(.horizontal, -18)
     }
 
-    /// Nothing is picked for the person: they choose which videos to cut.
-    private var chooseCard: some View {
-        GlassCard(glow: Theme.blue, radius: 26) {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 12) {
-                    IconDisc(systemImage: "scissors")
-                    StatusTitle(title: "Cut a video", status: "Pick from your library", color: Theme.blue)
+    /// "Library" and the count, with the Collage / By date switch.
+    private var titleRow: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Library").font(.system(size: 26, weight: .light)).tracking(-0.3)
+                Text("\(items.count) video\(items.count == 1 ? "" : "s")")
+                    .font(.system(size: 13)).foregroundStyle(Theme.secondary)
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: 2) {
+                layoutOption("Collage", systemImage: "rectangle.3.group", on: !byDate) { byDate = false }
+                layoutOption("By date", systemImage: "calendar", on: byDate) { byDate = true }
+            }
+            .padding(3)
+            .background(Theme.field, in: Capsule())
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Layout")
+        }
+        .padding(.top, 6)
+    }
+
+    private func layoutOption(_ title: String, systemImage: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.25)) { action() }
+        } label: {
+            Label(title, systemImage: systemImage)
+                .font(.system(size: 14, weight: on ? .medium : .regular))
+                .padding(.horizontal, 12)
+                .frame(minHeight: 38)
+                .background(on ? Theme.brand : .clear, in: Capsule())
+                .foregroundStyle(on ? Theme.ground : Theme.tertiary)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// Two columns, each tile its video's own shape, every tile placed in the shorter column.
+    private func collage(_ items: [LibraryItem]) -> some View {
+        var columns: [[LibraryItem]] = [[], []]
+        var heights: [Double] = [0, 0]
+        for item in items {
+            let i = heights[0] <= heights[1] ? 0 : 1
+            columns[i].append(item)
+            heights[i] += 1 / Self.tileAspect(item) + 0.05
+        }
+        return HStack(alignment: .top, spacing: 8) {
+            ForEach(0..<2, id: \.self) { c in
+                LazyVStack(spacing: 8) {
+                    ForEach(columns[c]) { tile($0) }
                 }
-                Text("Tap a video below to watch it first, or choose up to 10 to cut at once.")
-                    .font(.system(size: 14)).foregroundStyle(Theme.secondary)
-                Button("Choose videos") { selecting = true; selection = [] }
-                    .buttonStyle(PrimaryButtonStyle())
+                .frame(maxWidth: .infinity, alignment: .top)
             }
         }
     }
 
+    /// Very tall or very wide videos are capped so no tile is a sliver or a tower.
+    private static func tileAspect(_ item: LibraryItem) -> Double {
+        min(max(item.aspect, 0.5), 1.8)
+    }
+
     private func tile(_ item: LibraryItem) -> some View {
         let selected = selection.contains(item.id)
-        let content = ZStack {
-            LibraryThumb(item: item, side: 360)
+        let content = Color.clear
+            .aspectRatio(Self.tileAspect(item), contentMode: .fit)
+            .overlay { LibraryThumb(item: item, side: 480) }
+            .overlay { tileMarks(item, selected: selected) }
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(selected ? Theme.brand : .clear, lineWidth: 2))
+            .accessibilityLabel("Video from \(item.date.formatted(date: .abbreviated, time: .shortened)), \(item.duration.clockString)\(tileStatus(item).map { ", \($0)" } ?? "")\(item.isFavorite ? ", favorite" : "")")
+
+        return Group {
+            if selecting {
+                Button { toggle(item) } label: { content }.buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+            } else {
+                NavigationLink(value: LibraryRoute.video(item.id)) { content }.buttonStyle(.plain)
+                    .contextMenu { Button("Select", systemImage: "checkmark.circle") { selecting = true; selection = [item.id] } }
+            }
+        }
+    }
+
+    /// Length, favorite, and edited / cutting / selected marks over a tile.
+    @ViewBuilder private func tileMarks(_ item: LibraryItem, selected: Bool) -> some View {
+        ZStack {
             Badge(text: item.duration.clockString).padding(8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            if item.isFavorite, !selecting {
+                Image(systemName: "heart.fill").font(.system(size: 13))
+                    .foregroundStyle(Theme.brand)
+                    .shadow(color: .black.opacity(0.5), radius: 3)
+                    .padding(10)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .accessibilityHidden(true)
+            }
             if selecting {
                 ZStack {
                     Circle().fill(selected ? Theme.brand : Color.black.opacity(0.35))
@@ -279,21 +330,6 @@ struct LibraryView: View {
             } else if let status = tileStatus(item) {
                 Badge(text: status).padding(8)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-            }
-        }
-        .aspectRatio(3 / 4, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .strokeBorder(selected ? Theme.brand : .clear, lineWidth: 2))
-        .accessibilityLabel("Video from \(item.date.formatted(date: .abbreviated, time: .shortened)), \(item.duration.clockString)\(tileStatus(item).map { ", \($0)" } ?? "")")
-
-        return Group {
-            if selecting {
-                Button { toggle(item) } label: { content }.buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-            } else {
-                NavigationLink(value: LibraryRoute.video(item.id)) { content }.buttonStyle(.plain)
-                    .contextMenu { Button("Select", systemImage: "checkmark.circle") { selecting = true; selection = [item.id] } }
             }
         }
     }
@@ -378,7 +414,7 @@ struct LibraryView: View {
         var out: [Group_] = []
         for item in items {
             let title: String
-            if cal.isDateInToday(item.date) { title = "Earlier today" }
+            if cal.isDateInToday(item.date) { title = "Today" }
             else if cal.isDateInYesterday(item.date) { title = "Yesterday" }
             else { title = item.date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()) }
             if let last = out.last, last.title == title { out[out.count - 1] = Group_(title: title, items: last.items + [item]) }

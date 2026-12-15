@@ -15,6 +15,8 @@ struct LibraryVideo: Identifiable, Hashable {
     let date: Date
     let duration: Double
     let isFavorite: Bool
+    /// Width over height as shown, so the library collage can size each tile to the video's own shape.
+    var aspect: Double = 9.0 / 16.0
 }
 
 /// The Photos library's videos, newest first. The app shows these instead of recording its own.
@@ -60,7 +62,8 @@ final class VideoLibrary: NSObject, PHPhotoLibraryChangeObserver {
         list.reserveCapacity(result.count)
         result.enumerateObjects { asset, _, _ in
             list.append(LibraryVideo(id: asset.localIdentifier, date: asset.creationDate ?? .distantPast,
-                                     duration: asset.duration, isFavorite: asset.isFavorite))
+                                     duration: asset.duration, isFavorite: asset.isFavorite,
+                                     aspect: asset.pixelHeight > 0 ? Double(asset.pixelWidth) / Double(asset.pixelHeight) : 9.0 / 16.0))
         }
         videos = list
         PHPhotoLibrary.shared().register(self)
