@@ -87,11 +87,11 @@ struct LibraryView: View {
                     }
                     if selecting { selectCount } else { filters }
                     let list = filtered(items)
-                    if let newest = list.first, !selecting {
-                        hero(newest)
-                        if filter == .all { stats }
+                    if !list.isEmpty, !selecting, filter == .all {
+                        chooseCard
+                        stats
                     }
-                    ForEach(groups(selecting ? list : Array(list.dropFirst())), id: \.title) { group in
+                    ForEach(groups(list), id: \.title) { group in
                         VStack(alignment: .leading, spacing: 10) {
                             Text(group.title).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.tertiary)
                             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
@@ -241,48 +241,19 @@ struct LibraryView: View {
         .padding(.horizontal, -18)
     }
 
-    private func hero(_ item: LibraryItem) -> some View {
-        let edited = isEdited(item)
-        return GlassCard(glow: edited ? Theme.green : Theme.blue, radius: 26) {
+    /// Nothing is picked for the person: they choose which videos to cut.
+    private var chooseCard: some View {
+        GlassCard(glow: Theme.blue, radius: 26) {
             VStack(alignment: .leading, spacing: 16) {
-                NavigationLink(value: LibraryRoute.video(item.id)) {
-                    HStack(spacing: 12) {
-                        IconDisc(systemImage: "video")
-                        StatusTitle(title: "Newest video", status: heroStatus(item), color: edited ? Theme.green : Theme.blue)
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.system(size: 15, weight: .light)).foregroundStyle(Theme.brand.opacity(0.7))
-                    }
-                    .contentShape(Rectangle())
+                HStack(spacing: 12) {
+                    IconDisc(systemImage: "scissors")
+                    StatusTitle(title: "Cut a video", status: "Pick from your library", color: Theme.blue)
                 }
-                .buttonStyle(.plain)
-                HStack(alignment: .bottom, spacing: 16) {
-                    NavigationLink(value: LibraryRoute.video(item.id)) {
-                        LibraryThumb(item: item, side: 400)
-                            .frame(width: 96, height: 128)
-                            .overlay(alignment: .bottomLeading) { Badge(text: item.duration.clockString).padding(8) }
-                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(item.date.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute()))
-                            .font(.system(size: 56, weight: .ultraLight)).tracking(-1)
-                            .minimumScaleFactor(0.6).lineLimit(1)
-                        Text(item.date.formatted(.relative(presentation: .named)).capitalized)
-                            .font(.system(size: 14)).foregroundStyle(Theme.secondary)
-                    }
-                }
-                StatusOrCutButton(item: item)
+                Text("Tap a video below to watch it first, or choose up to 10 to cut at once.")
+                    .font(.system(size: 14)).foregroundStyle(Theme.secondary)
+                Button("Choose videos") { selecting = true; selection = [] }
+                    .buttonStyle(PrimaryButtonStyle())
             }
-        }
-    }
-
-    private func heroStatus(_ item: LibraryItem) -> String {
-        guard let id = item.projectID, let p = store.project(id) else { return "Ready to cut" }
-        switch p.status {
-        case .ready where p.edl != nil: return "Edited"
-        case .queued: return "Waiting to cut"
-        case .processing: return "Cutting · \(Int(p.progress * 100))%"
-        default: return "Ready to cut"
         }
     }
 
@@ -462,6 +433,12 @@ struct StatusOrCutButton: View {
                     Text(p.status == .queued ? "Waiting to cut" : "\(p.progressLabel.isEmpty ? "Cutting" : p.progressLabel) · \(Int(p.progress * 100))%")
                         .font(.system(size: 14, weight: .semibold))
                     ProgressView(value: p.progress).tint(Theme.blue).frame(maxWidth: compact ? 120 : .infinity)
+                    if !compact {
+                        Button("Stop cutting") { queue.cancel(p.id) }
+                            .font(.system(size: 15)).foregroundStyle(Theme.tertiary)
+                            .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                            .buttonStyle(.plain)
+                    }
                 }
             } else if let p = project, p.status == .ready, p.edl != nil {
                 button("Open edit") { router.libraryPath.append(.edit(p.id)) }

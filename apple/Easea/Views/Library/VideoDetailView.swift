@@ -8,6 +8,7 @@ struct VideoDetailView: View {
     @Environment(VideoLibrary.self) private var library
     @Environment(ProjectStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(Router.self) private var router
     let itemID: String
     var quote: String?
     var quoteTime: Double?
@@ -58,15 +59,37 @@ struct VideoDetailView: View {
         .scrollIndicators(.hidden)
         .background(Theme.background)
         .toolbar(.hidden)
+        // The hidden navigation bar also turns off the system's swipe back, so bring it back:
+        // a rightward swipe that starts at the left edge closes the video.
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 20)
+                .onEnded { drag in
+                    if drag.startLocation.x < 40, drag.translation.width > 80,
+                       abs(drag.translation.height) < drag.translation.width { close() }
+                }
+        )
         .onDisappear { player?.pause() }
+    }
+
+    /// Back to where the video was opened from. Pops the library stack directly, since the
+    /// environment's dismiss doesn't reliably pop a path-driven stack with its bar hidden.
+    private func close() {
+        player?.pause()
+        if !router.libraryPath.isEmpty {
+            router.libraryPath.removeLast()
+        } else {
+            dismiss()
+        }
     }
 
     private var header: some View {
         HStack {
-            Button { dismiss() } label: {
-                Image(systemName: "xmark").font(.system(size: 19, weight: .light)).frame(width: 44, height: 44)
+            Button { close() } label: {
+                Image(systemName: "xmark").font(.system(size: 19, weight: .light))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain).accessibilityLabel("Back")
+            .buttonStyle(.plain).accessibilityLabel("Close")
             Spacer()
             if let item {
                 Text(item.date.formatted(.dateTime.month(.abbreviated).day().hour().minute()))
