@@ -149,4 +149,98 @@ describe("handle", () => {
     const res = await handleCutPlan(post({ sources: [] }), { apiKey: "k", appToken: undefined });
     expect(res.status).toBe(400);
   });
+
+  describe("with GPT-6.3 Astra", () => {
+    const reply = {
+      cuts: [{ source: 0, first_word: 0, last_word: 3, reason: "retake" }],
+      corrections: [],
+      title: "Show you this",
+      summary: "Kept the second take.",
+    };
+    const fakeFetch = (body: object, status = 200) => {
+      const calls: { url: string; init: RequestInit }[] = [];
+      const fn = (async (url: string, init: RequestInit) => {
+        calls.push({ url, init });
+        return new Response(JSON.stringify(body), { status });
+      }) as unknown as typeof fetch;
+      return { fn, calls };
+    };
+    const ok = (text: string) => ({
+      status: "completed",
+      output: [
+        { type: "reasoning", content: [] },
+        { type: "message", content: [{ type: "output_text", text }] },
+      ],
+    });
+
+    it("uses OpenAI when its key is set and sends a strict schema", async () => {
+      const { fn, calls } = fakeFetch(ok(JSON.stringify(reply)));
+      const res = await handleCutPlan(
+        post(request),
+        { apiKey: "a", openaiKey: "o", appToken: undefined },
+        undefined,
+        fn,
+      );
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual(reply);
+      const call = calls[0]!;
+      expect(call.url).toBe("https://api.openai.com/v1/responses");
+      const sent = JSON.parse(String(call.init.body));
+      expect(sent.model).toBe("gpt-6.3-astra");
+      expect(sent.text.format).toMatchObject({ type: "json_schema", strict: true });
+      expect((call.init.headers as Record<string, string>)["authorization"]).toBe("Bearer o");
+    });
+
+    it("maps a refusal to 422", async () => {
+      const { fn } = fakeFetch({
+        status: "completed",
+        output: [{ type: "message", content: [{ type: "refusal", refusal: "no" }] }],
+      });
+      const res = await handleCutPlan(
+        post(request),
+        { apiKey: undefined, openaiKey: "o", appToken: undefined },
+        undefined,
+        fn,
+      );
+      expect(res.status).toBe(422);
+    });
+
+    it("maps a truncated reply to 413", async () => {
+      const { fn } = fakeFetch({
+        status: "incomplete",
+        incomplete_details: { reason: "max_output_tokens" },
+        output: [],
+      });
+      const res = await handleCutPlan(
+        post(request),
+        { apiKey: undefined, openaiKey: "o", appToken: undefined },
+        undefined,
+        fn,
+      );
+      expect(res.status).toBe(413);
+    });
+
+    it("maps rate limits to 429", async () => {
+      const { fn } = fakeFetch({ error: { message: "slow down" } }, 429);
+      const res = await handleCutPlan(
+        post(request),
+        { apiKey: undefined, openaiKey: "o", appToken: undefined },
+        undefined,
+        fn,
+      );
+      expect(res.status).toBe(429);
+    });
+
+    it("can be forced off with EDITOR_PROVIDER=anthropic", async () => {
+      const { fn, calls } = fakeFetch(ok("{}"));
+      const res = await handleCutPlan(
+        post(request),
+        { apiKey: undefined, openaiKey: "o", provider: "anthropic", appToken: undefined },
+        undefined,
+        fn,
+      );
+      expect(res.status).toBe(503);
+      expect(calls).toHaveLength(0);
+    });
+  });
 });

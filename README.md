@@ -5,7 +5,7 @@ Automatic video editor for iPhone and Mac (code name Easea: the Xcode project, S
 AI video editor: record or import talking-to-camera videos and get the first cut made for you.
 
 - **iOS and macOS app**: see [`apple/README.md`](apple/README.md).
-- **Claude cut planner**: `POST /api/cut-plan` in this web app (`src/lib/cut-planner/`), used by the iOS/macOS app. Needs the `ANTHROPIC_API_KEY` secret in Lovable.
+- **Cut planner**: `POST /api/cut-plan` in this web app (`src/lib/cut-planner/`), used by the iOS/macOS app. Uses OpenAI's GPT-6.3 Astra (`gpt-6.3-astra`, Responses API, strict JSON schema) when the `OPENAI_API_KEY` secret is set in Lovable; otherwise falls back to Claude with `ANTHROPIC_API_KEY`. Set `EDITOR_PROVIDER=anthropic` or `openai` to force one.
 - **Web**: the Lovable project below.
 
 This project was built with [Lovable](https://lovable.dev).
