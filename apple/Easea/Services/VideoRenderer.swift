@@ -13,6 +13,13 @@ enum VideoRenderer {
         var renderSize: CGSize
         /// The source files, retained for as long as the plan is played or exported.
         var sourceAssets: [AVURLAsset] = []
+        /// Per source: maps upright source pixels to output pixels (before punch-in zooms).
+        var placements: [CGAffineTransform] = []
+        /// Per source: upright size in pixels.
+        var uprightSizes: [CGSize] = []
+        /// Output times where the punch-in zoom toggles, and the zoom itself.
+        var zoomSwitches: [Double] = []
+        var punch: CGAffineTransform = .identity
     }
 
     /// How far each clip's audio runs into the next when "overlap audio" is on.
@@ -58,10 +65,20 @@ enum VideoRenderer {
             sources.append(source)
         }
 
-        // Output size follows the first clip's (rotated) orientation.
+        // Output size follows the first clip's (rotated) orientation, or the chosen frame shape.
         let first = sources[edl.clips[0].sourceIndex]
         let rotated = CGRect(origin: .zero, size: first.size).applying(first.transform)
-        let renderSize = CGSize(width: abs(rotated.width).rounded(), height: abs(rotated.height).rounded())
+        let natural = CGSize(width: abs(rotated.width).rounded(), height: abs(rotated.height).rounded())
+        let settings = project.exportSettings
+        let renderSize = outputSize(source: natural, shape: settings.shape)
+        // Each source's own edge colour (and whether its edges are flat, like a screen recording),
+        // used to fill any space the footage doesn't cover.
+        var edges: [EdgeColor?] = []
+        for src in sources { edges.append(await edgeColor(of: src.asset, at: src.duration / 2)) }
+        let flat = edges.compactMap { $0 }.allSatisfy(\.flat) && edges.contains { $0 != nil }
+        let fill = settings.fill ?? .auto
+        let cropping = settings.shape != .original && (fill == .crop || (fill == .auto && !flat))
+        let focus = CGPoint(x: settings.focusX ?? 0.5, y: settings.focusY ?? 0.4)
 
         let composition = AVMutableComposition()
         guard let videoTrack = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) else {
@@ -90,7 +107,9 @@ enum VideoRenderer {
             if let video = src.video {
                 try insert(CMTimeRange(start: start, duration: duration), of: video, available: src.videoRange,
                            into: videoTrack, at: cursor)
-                let base = fitTransform(src.transform, natural: src.size, into: renderSize)
+                let base = cropping
+                    ? fillTransform(src.transform, natural: src.size, into: renderSize, focus: focus)
+                    : fitTransform(src.transform, natural: src.size, into: renderSize)
                 let outStart = cursor.seconds, outEnd = outStart + clip.duration
                 func framing(at t: Double) -> CGAffineTransform {
                     AutoZoom.isZoomed(at: t, switches: zoomSwitches) ? base.concatenating(punch) : base
@@ -124,20 +143,46 @@ enum VideoRenderer {
         guard cursor > .zero else {
             throw CocoaError(.fileReadCorruptFile, userInfo: [NSLocalizedDescriptionKey: "This video couldn't be loaded."])
         }
-        let instruction = AVMutableVideoCompositionInstruction()
-        // Must cover the whole composition, or playback and export fail.
-        instruction.timeRange = CMTimeRange(start: .zero, duration: max(cursor, composition.duration))
-        instruction.layerInstructions = [layer]
+        // One instruction per clip, so space the footage doesn't cover takes that clip's own edge colour
+        // (flat edges) or black (camera footage). Together they must cover the whole composition.
+        var instructions: [AVMutableVideoCompositionInstruction] = []
+        var t = CMTime.zero
+        let total = max(cursor, composition.duration)
+        for (i, clip) in edl.clips.enumerated() {
+            let duration = CMTime(seconds: clip.duration, preferredTimescale: timescale)
+            let end = i == edl.clips.count - 1 ? total : min(total, t + duration)
+            guard end > t else { continue }
+            let instruction = AVMutableVideoCompositionInstruction()
+            instruction.timeRange = CMTimeRange(start: t, end: end)
+            instruction.layerInstructions = [layer]
+            if let edge = edges[clip.sourceIndex], edge.flat { instruction.backgroundColor = edge.color }
+            instructions.append(instruction)
+            t = end
+        }
 
         let videoComposition = AVMutableVideoComposition()
         videoComposition.renderSize = renderSize
         videoComposition.frameDuration = CMTime(value: 1, timescale: CMTimeScale(first.fps.rounded()))
-        videoComposition.instructions = [instruction]
+        videoComposition.instructions = instructions
 
+        // Silent footage (screen recordings, B-roll) leaves the audio tracks empty, and an empty track
+        // makes export fail ("operation not supported for this media"): remove them.
+        var usedParams: [AVMutableAudioMixInputParameters] = []
+        for (track, params) in zip(audioTracks, mixParams) {
+            if track.segments.isEmpty { composition.removeTrack(track) } else { usedParams.append(params) }
+        }
         let audioMix = AVMutableAudioMix()
-        audioMix.inputParameters = mixParams
+        audioMix.inputParameters = usedParams
+        let uprights = sources.map { src -> CGSize in
+            let r = CGRect(origin: .zero, size: src.size).applying(src.transform)
+            return CGSize(width: abs(r.width), height: abs(r.height))
+        }
+        let placements = uprights.map { size in
+            cropping ? fillPlacement(size, into: renderSize, focus: focus) : fitPlacement(size, into: renderSize)
+        }
         return Plan(composition: composition, videoComposition: videoComposition, audioMix: audioMix,
-                    renderSize: renderSize, sourceAssets: sources.map(\.asset))
+                    renderSize: renderSize, sourceAssets: sources.map(\.asset), placements: placements,
+                    uprightSizes: uprights, zoomSwitches: zoomSwitches, punch: punch)
     }
 
     /// Inserts `range` of a source track, clipped to where that track has media.
@@ -166,6 +211,72 @@ enum VideoRenderer {
         return CGAffineTransform(translationX: -cx, y: -cy)
             .concatenating(CGAffineTransform(scaleX: scale, y: scale))
             .concatenating(CGAffineTransform(translationX: cx, y: cy))
+    }
+
+    struct EdgeColor { var color: CGColor; var flat: Bool }
+
+    /// Median colour of a frame's outer border, and whether that border is one flat colour
+    /// (screen recordings, slides, app demos) rather than camera footage.
+    static func edgeColor(of asset: AVURLAsset, at time: Double) async -> EdgeColor? {
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 320, height: 320)
+        guard let image = try? await generator.image(at: CMTime(seconds: max(0, time), preferredTimescale: 600)).image else { return nil }
+        let w = image.width, h = image.height
+        guard w > 8, h > 8 else { return nil }
+        var px = [UInt8](repeating: 0, count: w * h * 4)
+        guard let ctx = CGContext(data: &px, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                  space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        let band = max(2, min(w, h) / 25)
+        var r: [Double] = [], g: [Double] = [], b: [Double] = []
+        for y in 0..<h { for x in 0..<w where x < band || x >= w - band || y < band || y >= h - band {
+            let i = (y * w + x) * 4
+            r.append(Double(px[i])); g.append(Double(px[i + 1])); b.append(Double(px[i + 2]))
+        } }
+        func median(_ v: [Double]) -> Double { v.sorted()[v.count / 2] }
+        let (mr, mg, mb) = (median(r), median(g), median(b))
+        let lum = zip(zip(r, g), b).map { 0.299 * $0.0 + 0.587 * $0.1 + 0.114 * $1 }
+        let mean = lum.reduce(0, +) / Double(lum.count)
+        let spread = (lum.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(lum.count)).squareRoot()
+        return EdgeColor(color: CGColor(srgbRed: mr / 255, green: mg / 255, blue: mb / 255, alpha: 1), flat: spread < 8)
+    }
+
+    /// Output size for a frame shape: the footage's short side is kept, so no detail is thrown away
+    /// by scaling down before the crop. Even dimensions, as video encoders require.
+    static func outputSize(source: CGSize, shape: FrameShape) -> CGSize {
+        guard let aspect = shape.aspect, source.width > 0, source.height > 0 else { return source }
+        let short = min(source.width, source.height)
+        func even(_ x: Double) -> Double { (x / 2).rounded() * 2 }
+        return aspect >= 1
+            ? CGSize(width: even(short * aspect), height: even(short))
+            : CGSize(width: even(short), height: even(short / aspect))
+    }
+
+    /// Rotates a track upright and scales it to fill the render area, cropping what doesn't fit.
+    /// `focus` places the crop: (0.5, 0.5) is centred, 0 shows the left/top edge, 1 the right/bottom.
+    static func fillTransform(_ preferred: CGAffineTransform, natural: CGSize, into render: CGSize, focus: CGPoint) -> CGAffineTransform {
+        let rect = CGRect(origin: .zero, size: natural).applying(preferred)
+        let upright = preferred.concatenating(CGAffineTransform(translationX: -rect.minX, y: -rect.minY))
+        return upright.concatenating(fillPlacement(CGSize(width: abs(rect.width), height: abs(rect.height)), into: render, focus: focus))
+    }
+
+    /// Upright source pixels → output pixels, filling the frame (cropping what doesn't fit).
+    static func fillPlacement(_ upright: CGSize, into render: CGSize, focus: CGPoint) -> CGAffineTransform {
+        let scale = max(render.width / upright.width, render.height / upright.height)
+        let fx = min(1, max(0, focus.x)), fy = min(1, max(0, focus.y))
+        let tx = (render.width - upright.width * scale) * fx
+        let ty = (render.height - upright.height * scale) * fy
+        return CGAffineTransform(scaleX: scale, y: scale).concatenating(CGAffineTransform(translationX: tx, y: ty))
+    }
+
+    /// Upright source pixels → output pixels, fitting inside the frame.
+    static func fitPlacement(_ upright: CGSize, into render: CGSize) -> CGAffineTransform {
+        let scale = min(render.width / upright.width, render.height / upright.height)
+        let tx = (render.width - upright.width * scale) / 2
+        let ty = (render.height - upright.height * scale) / 2
+        return CGAffineTransform(scaleX: scale, y: scale).concatenating(CGAffineTransform(translationX: tx, y: ty))
     }
 
     /// Rotates a track upright and fits it inside the render area.
@@ -203,6 +314,9 @@ enum VideoRenderer {
                 parent.addSublayer(layer)
             }
         }
+        if TextSharpening.isEnabled, let analyses = project.analyses, let edl = project.edl {
+            addSharpText(to: parent, plan: plan, analyses: analyses, edl: edl, includeCustom: TextSharpening.includesCustom)
+        }
         for overlay in project.overlays {
             let layer = textLayer(overlay.text, font: overlay.font, size: overlay.size * size.width, color: overlay.color,
                                   background: overlay.background, center: CGPoint(x: overlay.x, y: overlay.y), in: size)
@@ -212,6 +326,82 @@ enum VideoRenderer {
 
         plan.videoComposition.animationTool = AVVideoCompositionCoreAnimationTool(
             postProcessingAsVideoLayer: videoLayer, in: parent)
+    }
+
+    /// Text burned into the footage, redrawn at full resolution: the original is hidden under its own
+    /// background colour and the same words are drawn crisply in the same place, following reframing and
+    /// punch-in zooms. Stylized text is left alone unless `includeCustom`.
+    static func addSharpText(to parent: CALayer, plan: Plan, analyses: [SourceAnalysis], edl: EditDecisionList, includeCustom: Bool) {
+        for (si, analysis) in analyses.enumerated() {
+            guard let blocks = analysis.screenText, !blocks.isEmpty,
+                  plan.placements.indices.contains(si), plan.uprightSizes.indices.contains(si) else { continue }
+            let size = plan.uprightSizes[si], place = plan.placements[si]
+            for item in ScreenTextTracker.layout(blocks.filter { includeCustom || !$0.custom }, sourceIndex: si, on: edl) {
+                let b = item.block
+                let base = CGRect(x: b.x * size.width, y: b.y * size.height, width: b.width * size.width, height: b.height * size.height)
+                    .applying(place)
+                // Split the visible span where the punch-in zoom toggles, one layer pair per framing.
+                var edges = [item.start] + plan.zoomSwitches.filter { $0 > item.start + 0.01 && $0 < item.end - 0.01 } + [item.end]
+                edges = Array(Set(edges)).sorted()
+                for (a, z) in zip(edges, edges.dropFirst()) {
+                    let zoomed = AutoZoom.isZoomed(at: (a + z) / 2, switches: plan.zoomSwitches)
+                    let rect = zoomed ? base.applying(plan.punch) : base
+                    guard rect.width.isFinite, rect.height.isFinite, rect.width > 2, rect.height > 2,
+                          rect.intersects(CGRect(origin: .zero, size: plan.renderSize)) else { continue }
+                    let layer = sharpTextLayer(b, in: rect)
+                    show(layer, from: a, to: z)
+                    parent.addSublayer(layer)
+                }
+            }
+        }
+    }
+
+    private static func sharpTextLayer(_ b: ScreenTextBlock, in rect: CGRect) -> CALayer {
+        func color(_ c: [Double], _ alpha: Double = 1) -> CGColor { CGColor(srgbRed: c[safe: 0], green: c[safe: 1], blue: c[safe: 2], alpha: alpha) }
+        let pad = rect.height * 0.35
+        let frame = rect.insetBy(dx: -pad, dy: -pad)
+        let layer = CALayer()
+        layer.frame = frame
+        // Drawn into an image (always renders in export, unlike text layers), at 2x for crisp edges.
+        let scale = 2.0
+        let w = Int((frame.width * scale).rounded(.up)), h = Int((frame.height * scale).rounded(.up))
+        guard w > 0, h > 0, let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                                 space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return layer }
+        ctx.scaleBy(x: scale, y: scale)
+        // Cover the original text; the edge fades out so a slight colour shift never shows as a box.
+        let steps = 8
+        for i in 0..<steps {
+            let inset = pad * Double(steps - i) / Double(steps)
+            ctx.setFillColor(color(b.background, 1.0 / Double(steps - i)))
+            ctx.fill(CGRect(origin: .zero, size: frame.size).insetBy(dx: inset * 0.9, dy: inset * 0.9))
+        }
+        ctx.setFillColor(color(b.background))
+        ctx.fill(CGRect(origin: .zero, size: frame.size).insetBy(dx: pad * 0.6, dy: pad * 0.6))
+        // The text: sized to the line, shrunk if it would run wider than the original.
+        var size = rect.height * 0.78
+        func line(_ s: Double) -> (CTLine, Double, CGFloat, CGFloat) {
+            let font = CTFontCreateWithName((b.bold ? "HelveticaNeue-Bold" : "HelveticaNeue") as CFString, s, nil)
+            let text = NSAttributedString(string: b.text, attributes: [
+                NSAttributedString.Key(kCTFontAttributeName as String): font,
+                NSAttributedString.Key(kCTForegroundColorAttributeName as String): color(b.ink),
+            ])
+            let l = CTLineCreateWithAttributedString(text)
+            var ascent: CGFloat = 0, descent: CGFloat = 0
+            let width = CTLineGetTypographicBounds(l, &ascent, &descent, nil)
+            return (l, width, ascent, descent)
+        }
+        var (ln, width, ascent, descent) = line(size)
+        if width > rect.width * 1.04 { size *= rect.width * 1.04 / width; (ln, width, ascent, descent) = line(size) }
+        let centered = abs((b.x + b.width / 2) - 0.5) < 0.04
+        let x = centered ? (frame.width - width) / 2 : pad
+        // Bitmap y runs up; centre the line's ink height in the box.
+        let baseline = (frame.height - (ascent + descent)) / 2 + descent
+        ctx.textPosition = CGPoint(x: x, y: baseline)
+        CTLineDraw(ln, ctx)
+        layer.contents = ctx.makeImage()
+        layer.contentsGravity = .resize
+        return layer
     }
 
     /// A rounded background pill containing centered, wrapped text.
@@ -260,4 +450,21 @@ enum VideoRenderer {
 
 extension RGBA {
     var cgColor: CGColor { CGColor(srgbRed: r, green: g, blue: b, alpha: a) }
+}
+
+private extension Array where Element == Double {
+    subscript(safe i: Int) -> Double { indices.contains(i) ? self[i] : 0 }
+}
+
+/// "Sharpen on-screen text" (You → Export quality). On by default; stylized text is left alone unless
+/// the second switch is on.
+enum TextSharpening {
+    static var isEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: "sharpenText") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "sharpenText") }
+    }
+    static var includesCustom: Bool {
+        get { UserDefaults.standard.bool(forKey: "sharpenCustomText") }
+        set { UserDefaults.standard.set(newValue, forKey: "sharpenCustomText") }
+    }
 }

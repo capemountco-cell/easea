@@ -8,6 +8,10 @@ import Observation
 final class ProjectStore {
     private(set) var projects: [Project] = []
     let rootURL: URL
+    /// Called after a project is written to disk (sync uploads it).
+    @ObservationIgnored var onSaved: (@MainActor (UUID) -> Void)?
+    /// Called with projects the user deleted on this device.
+    @ObservationIgnored var onDeleted: (@MainActor ([Project]) -> Void)?
 
     init(rootURL: URL? = nil) {
         let base = rootURL ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -42,6 +46,7 @@ final class ProjectStore {
     @discardableResult
     func createProject(title: String? = nil, folder: String? = nil, media: [URL], moveFiles: Bool) async throws -> Project {
         var project = Project(title: title ?? Self.defaultTitle(), folder: folder)
+        project.modifiedAt = .now
         try FileManager.default.createDirectory(at: directory(for: project.id), withIntermediateDirectories: true)
         project.sources = try await importMedia(media, into: project, move: moveFiles)
         projects.insert(project, at: 0)
@@ -82,8 +87,41 @@ final class ProjectStore {
 
     func update(_ project: Project) {
         guard let i = projects.firstIndex(where: { $0.id == project.id }) else { return }
+        var project = project
+        project.modifiedAt = .now
         projects[i] = project
         scheduleSave(project.id)
+    }
+
+    // MARK: - Sync
+
+    func hasFile(_ source: SourceMedia, in project: Project) -> Bool {
+        FileManager.default.fileExists(atPath: url(for: source, in: project).path)
+    }
+
+    /// Moves a downloaded file into a project's folder.
+    func placeFile(_ file: URL, as source: SourceMedia, in project: Project) throws {
+        try FileManager.default.createDirectory(at: directory(for: project.id), withIntermediateDirectories: true)
+        let dest = url(for: source, in: project)
+        try? FileManager.default.removeItem(at: dest)
+        try FileManager.default.moveItem(at: file, to: dest)
+    }
+
+    /// Takes a newer version of a project from another device, keeping its timestamp.
+    func applyRemote(_ remote: Project) {
+        var remote = remote
+        if remote.status.isWorking { remote.status = .draft }
+        if let i = projects.firstIndex(where: { $0.id == remote.id }) {
+            // Don't interrupt a cut running here.
+            if projects[i].status.isWorking { return }
+            projects[i] = remote
+        } else {
+            projects.append(remote)
+            projects.sort { $0.createdAt > $1.createdAt }
+        }
+        pendingSaves[remote.id]?.cancel()
+        pendingSaves[remote.id] = nil
+        save(remote, notify: false)
     }
 
     @ObservationIgnored private var pendingSaves: [UUID: Task<Void, Never>] = [:]
@@ -111,22 +149,26 @@ final class ProjectStore {
         update(p)
     }
 
-    func delete(_ ids: Set<UUID>) {
+    /// `fromSync`: deleted on another device; don't report it back.
+    func delete(_ ids: Set<UUID>, fromSync: Bool = false) {
+        let removed = projects.filter { ids.contains($0.id) }
         for id in ids {
             pendingSaves[id]?.cancel()
             pendingSaves[id] = nil
             try? FileManager.default.removeItem(at: directory(for: id))
         }
         projects.removeAll { ids.contains($0.id) }
+        if !fromSync, !removed.isEmpty { onDeleted?(removed) }
     }
 
     // MARK: - Persistence
 
-    private func save(_ project: Project) {
+    private func save(_ project: Project, notify: Bool = true) {
         let url = directory(for: project.id).appendingPathComponent("project.json")
         do {
             let data = try JSONEncoder().encode(project)
             try data.write(to: url, options: .atomic)
+            if notify { onSaved?(project.id) }
         } catch {
             print("Failed to save project \(project.id): \(error)")
         }

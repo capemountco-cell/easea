@@ -8,6 +8,7 @@
 //   bun tools/benchmark/run-claude.ts <cases dir> <plans out dir> --endpoint https://your-app.lovable.app
 //   bun tools/benchmark/run-claude.ts <cases dir> <plans out dir> --dry-run    (prints one prompt, no API call)
 //   ... --only case-1,case-2                                                 (just these cases)
+//   OPENAI_API_KEY=... bun tools/benchmark/run-claude.ts <cases> <plans> --provider openai   (GPT-6.3 Astra)
 import Anthropic from "@anthropic-ai/sdk";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,6 +18,7 @@ import {
   planCut,
   type PlanRequest,
 } from "../../src/lib/cut-planner/planner.server";
+import { OPENAI_MODEL, planCutOpenAI } from "../../src/lib/cut-planner/openai-planner.server";
 
 interface CaseFile {
   duration: number;
@@ -31,6 +33,8 @@ if (!casesDir || !plansDir) {
 const endpointIndex = flags.indexOf("--endpoint");
 const endpoint = endpointIndex >= 0 ? flags[endpointIndex + 1] : undefined;
 const dryRun = flags.includes("--dry-run");
+const providerIndex = flags.indexOf("--provider");
+const useOpenAI = providerIndex >= 0 && flags[providerIndex + 1] === "openai";
 // --only a,b: just these cases (e.g. to retry failures without paying for the rest again).
 const onlyIndex = flags.indexOf("--only");
 const only = onlyIndex >= 0 ? new Set(flags[onlyIndex + 1].split(",")) : undefined;
@@ -44,7 +48,10 @@ const names = readdirSync(casesDir)
 function toRequest(c: CaseFile): PlanRequest {
   return {
     sources: [
-      { duration: c.duration, words: c.words.map((w) => ({ t: w.text.slice(0, 64), s: w.start, e: w.end })) },
+      {
+        duration: c.duration,
+        words: c.words.map((w) => ({ t: w.text.slice(0, 64), s: w.start, e: w.end })),
+      },
     ],
     pace: "natural",
     removeFillers: true,
@@ -70,12 +77,17 @@ if (dryRun) {
   const first = names[0];
   if (!first) throw new Error(`No cases in ${casesDir}`);
   const c = JSON.parse(readFileSync(join(casesDir, `${first}.json`), "utf8")) as CaseFile;
-  console.log(`# ${first} (model ${MODEL})\n\n${buildUserPrompt(toRequest(c))}`);
+  console.log(
+    `# ${first} (model ${useOpenAI ? OPENAI_MODEL : MODEL})\n\n${buildUserPrompt(toRequest(c))}`,
+  );
   process.exit(0);
 }
 
 mkdirSync(plansDir, { recursive: true });
-const client = endpoint ? undefined : new Anthropic();
+const client = endpoint || useOpenAI ? undefined : new Anthropic();
+const openaiKey = process.env.OPENAI_API_KEY;
+if (useOpenAI && !endpoint && !openaiKey)
+  throw new Error("Set OPENAI_API_KEY for --provider openai");
 let failures = 0;
 
 // A few at a time: fast, without tripping rate limits.
@@ -87,7 +99,9 @@ async function worker() {
     try {
       const plan = endpoint
         ? await viaEndpoint(toRequest(c))
-        : await planCut(client!, toRequest(c));
+        : useOpenAI
+          ? await planCutOpenAI(openaiKey!, toRequest(c))
+          : await planCut(client!, toRequest(c));
       writeFileSync(join(plansDir, `${name}.plan.json`), JSON.stringify(plan, null, 1));
       const cuts = (plan as { cuts?: unknown[] }).cuts?.length ?? 0;
       console.log(`${name}: ${cuts} cuts in ${((Date.now() - started) / 1000).toFixed(1)}s`);

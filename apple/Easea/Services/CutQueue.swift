@@ -43,12 +43,13 @@ final class CutQueue {
         report.editor = p.aiPlan == nil ? "On-device" : "Claude"
         p.edl = edl
         p.report = report
+        p.reEdits = (p.reEdits ?? 0) + 1
         store.update(p)
     }
 
     /// Sends the saved transcript to Claude again for a fresh edit (no re-transcription).
     func askClaudeAgain(_ id: UUID) {
-        store.mutate(id) { $0.aiPlan = nil }
+        store.mutate(id) { $0.aiPlan = nil; $0.reEdits = ($0.reEdits ?? 0) + 1 }
         enqueue([id])
     }
 
@@ -116,7 +117,11 @@ final class CutQueue {
                 }
                 $0.status = .ready
                 $0.progress = 1
+                // A fresh automatic edit: new anonymous id, nothing changed by hand yet.
+                $0.qualityID = UUID()
+                $0.userEdits = 0
             }
+            if let done = store.project(id) { QualityReporter.send("cut", project: done, pace: settings.pace.rawValue) }
             await notifyIfDone(id)
         } catch is CancellationError {
             store.mutate(id) { $0.status = .draft; $0.progress = 0 }

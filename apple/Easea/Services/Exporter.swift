@@ -35,6 +35,9 @@ enum Exporter {
         }
         if let error = session.error { throw error }
         try Task.checkCancellation()
+        guard session.status == .completed else {
+            throw CocoaError(.fileWriteUnknown, userInfo: [NSLocalizedDescriptionKey: "Export ended with status \(session.status.rawValue)."])
+        }
         progress(1)
         return url
     }
