@@ -1,11 +1,13 @@
 import Foundation
 import EaseaCore
 
-/// Where the Easea web app (the Lovable project, which hosts `/api/cut-plan`) is published.
-/// Overridable in the You tab.
+/// Where the cut editor runs. Overridable in settings.
 enum AppConfig {
-    /// Your published Lovable URL, e.g. "https://your-app.lovable.app". Empty = not configured.
-    static let defaultPlannerURL = "https://first-mark-canvas.lovable.app"
+    /// The `vidmate-cut-plan` cloud function (GPT-6.3 Astra). The Lovable web app's
+    /// `/api/cut-plan` takes the same request, so its URL works here too.
+    static let defaultPlannerURL = "\(CloudConfig.url)/functions/v1/vidmate-cut-plan"
+    /// Earlier default, moved to the cloud function on first launch.
+    static let legacyPlannerURL = "https://first-mark-canvas.lovable.app"
     /// Must match the EASEA_APP_TOKEN secret in Lovable (leave empty if you didn't set one).
     static let defaultAppToken = ""
 }
@@ -37,7 +39,7 @@ enum ClaudeEditorError: LocalizedError {
 }
 
 /// Sends the word-timed transcript (never the video) to the Easea web app's `/api/cut-plan`,
-/// which asks Claude which words to cut. The Anthropic API key lives only in Lovable's secrets.
+/// which decides which words to cut. The model's API key lives only on the server.
 struct ClaudeEditor {
     var endpoint: URL
     var appToken: String
@@ -81,6 +83,10 @@ struct ClaudeEditor {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if !appToken.isEmpty { request.setValue(appToken, forHTTPHeaderField: "X-Easea-Token") }
+        // The cloud function checks the app's public key, like the rest of Vidmate's cloud.
+        if endpoint.host == URL(string: CloudConfig.url)?.host {
+            request.setValue(CloudConfig.publishableKey, forHTTPHeaderField: "apikey")
+        }
         request.httpBody = try JSONEncoder().encode(body)
 
         let (data, response) = try await URLSession.shared.data(for: request)

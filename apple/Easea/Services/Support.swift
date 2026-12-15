@@ -42,7 +42,8 @@ final class AppSettings {
         defaultOverlapAudio = defaults.bool(forKey: "defaultOverlapAudio")
         editorMode = defaults.string(forKey: "editorMode").flatMap(EditorMode.init(rawValue:)) ?? .claude
         pace = defaults.string(forKey: "pace").flatMap(EditPace.init(rawValue:)) ?? .natural
-        plannerURL = defaults.string(forKey: "plannerURL") ?? AppConfig.defaultPlannerURL
+        let savedPlanner = defaults.string(forKey: "plannerURL")
+        plannerURL = savedPlanner == nil || savedPlanner == AppConfig.legacyPlannerURL ? AppConfig.defaultPlannerURL : savedPlanner!
         appToken = defaults.string(forKey: "appToken") ?? AppConfig.defaultAppToken
     }
 
